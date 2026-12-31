@@ -2,32 +2,34 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>HesapTakip</title>
   <style>
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:#f1f5f9;color:#0f172a}
-    header{background:#0f2a44;color:#fff;padding:16px;text-align:center;font-weight:800;font-size:20px}
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:env(safe-area-inset-bottom)}
+    header{background:#0f2a44;color:#fff;padding:16px;text-align:center;font-weight:800;font-size:20px;position:sticky;top:0;z-index:20}
     .card{background:#fff;margin:12px;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
-    input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff}
-    button{width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:16px;margin-top:8px;cursor:pointer}
-    button:hover{opacity:.95}
+    input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff;color:#0f172a}
+    button{width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:16px;margin-top:8px;cursor:pointer;touch-action:manipulation}
+    button:active{transform:scale(.99)}
     .btn2{background:#0f2a44}.btnRed{background:#dc2626}.btnGray{background:#64748b}.btnAmber{background:#d97706}
     .row{display:flex;gap:10px}.row>div{flex:1;background:#f8fafc;border-radius:12px;padding:12px;text-align:center}
     .big{font-size:22px;font-weight:800}.green{color:#16a34a}.red{color:#dc2626}.muted{color:#64748b;text-decoration:line-through}
     .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e2e8f0}
     .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-    .mini{width:auto;padding:5px 9px;font-size:13px;margin-top:0;border-radius:8px}
-    .tabs{display:flex;gap:8px}.tabs button{background:#e2e8f0;color:#0f172a;margin-top:0}.tabs button.active{background:#0f2a44;color:#fff}
+    .mini{width:auto;padding:6px 10px;font-size:13px;margin-top:0;border-radius:8px}
+    .tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{background:#e2e8f0;color:#0f172a;margin-top:0;padding:11px 8px;font-size:15px}.tabs button.active{background:#0f2a44;color:#fff}
     .hidden{display:none}.small{font-size:13px;color:#64748b}
     .uyari{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;border-radius:12px;padding:12px;margin:12px;font-weight:700}
-    .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f2a44;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f2a44;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.22);max-width:92vw;text-align:center}
     .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534;margin-left:6px}
     .kurBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:10px}
     .kurGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .kurGrid label{font-size:12px;color:#475569;font-weight:600}
+    .kurGrid label{font-size:12px;color:#475569;font-weight:600;display:block}
     .kurGrid input{margin:4px 0 0;padding:9px;font-size:14px}
     .ozetSatir{display:flex;justify-content:space-between;font-size:13px;color:#334155;padding:4px 0}
+    .hataBox{color:#dc2626;font-size:13px;margin-top:8px;word-break:break-word}
+    .filtreBar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
   </style>
 </head>
 <body>
@@ -37,10 +39,10 @@
     <h2>Giriş Yap</h2>
     <input id="u" placeholder="Kullanıcı Adı" autocapitalize="none" autocorrect="off" autocomplete="username">
     <input id="p" type="password" placeholder="Şifre" autocomplete="current-password">
-    <button type="button" onclick="giris()">Giriş Yap</button>
-    <button type="button" class="btnGray" onclick="girisSifirla()">Giriş Kaydını Sıfırla</button>
+    <button type="button" id="btnGiris">Giriş Yap</button>
+    <button type="button" class="btnGray" id="btnSifirla">Giriş Kaydını Sıfırla</button>
     <p class="small">İlk giriş: <b>admin</b> / <b>1234</b></p>
-    <div id="jsHata" class="small" style="color:#dc2626;margin-top:8px"></div>
+    <div id="jsHata" class="hataBox"></div>
   </div>
 
   <div id="app" class="hidden">
@@ -59,15 +61,15 @@
       </div>
       <div class="kurBar">
         <div class="small" id="kurBilgi">Kurlar yükleniyor...</div>
-        <button type="button" class="mini btn2" onclick="kurlariGuncelle(true)">Kurları Güncelle</button>
+        <button type="button" class="mini btn2" id="btnKurGuncelle">Kurları Güncelle</button>
       </div>
     </div>
 
     <div class="card">
       <div class="tabs">
-        <button type="button" class="active" onclick="sekme('islem',this)">İşlem Ekle</button>
-        <button type="button" onclick="sekme('borc',this)">Borç Ekle</button>
-        <button type="button" onclick="sekme('liste',this)">Listeler</button>
+        <button type="button" class="active" data-sekme="islem">İşlem Ekle</button>
+        <button type="button" data-sekme="borc">Borç Ekle</button>
+        <button type="button" data-sekme="liste">Listeler</button>
       </div>
 
       <div id="islem">
@@ -76,12 +78,12 @@
           <option value="gider">Gider</option>
         </select>
         <input id="aciklama" placeholder="Açıklama - Örn: Maaş, Market">
-        <input id="tutar" type="number" min="0.01" step="0.01" placeholder="Tutar ₺">
+        <input id="tutar" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar ₺">
         <select id="kat">
           <option>Genel</option><option>Maaş</option><option>Market</option><option>Kira</option>
           <option>Yakıt</option><option>Yemek</option><option>İş</option><option>Diğer</option>
         </select>
-        <button type="button" onclick="ekle()">Kaydet</button>
+        <button type="button" id="btnIslemKaydet">Kaydet</button>
       </div>
 
       <div id="borc" class="hidden">
@@ -89,7 +91,7 @@
           <option value="borcum">Benim Borcum (Ödeyeceğim)</option>
           <option value="alacak">Alacağım Var</option>
         </select>
-        <select id="borcBirim" onchange="borcBirimDegisti()">
+        <select id="borcBirim">
           <option value="TRY">TL (₺)</option>
           <option value="GRAM_ALTIN">24 Ayar Gram Altın (gr)</option>
           <option value="CEYREK_ALTIN">Çeyrek Altın (adet)</option>
@@ -98,10 +100,10 @@
           <option value="USD">Dolar (USD)</option>
         </select>
         <input id="kisi" placeholder="Kişi Adı">
-        <input id="borcTutar" type="number" min="0.01" step="0.01" placeholder="Miktar / Tutar" oninput="onizlemeGuncelle()">
+        <input id="borcTutar" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Miktar / Tutar">
         <div class="small" id="borcTahmin" style="margin:2px 0 6px">Tahmini TL karşılığı: ₺0</div>
         <input id="vade" type="date">
-        <button type="button" class="btn2" onclick="borcEkle()">Borcu Kaydet</button>
+        <button type="button" class="btn2" id="btnBorcKaydet">Borcu Kaydet</button>
       </div>
 
       <div id="liste" class="hidden">
@@ -109,447 +111,655 @@
           <h4 style="margin:0 0 6px">Kur Ayarları (TL Karşılığı)</h4>
           <div class="small">Otomatik USD kuru çekilir; 24 ayar gram altın, bilezik, Cumhuriyet ve çeyrek kurlarını buradan elle güncelleyebilirsiniz.</div>
           <div class="kurGrid">
-            <div><label>Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
-            <div><label>24 Ayar Gram Altın (₺)</label><input id="kur_GRAM_ALTIN" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
-            <div><label>Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
-            <div><label>Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
-            <div><label>22 Ayar Bilezik (gr ₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
+            <div><label for="kur_USD">Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_GRAM_ALTIN">24 Ayar Gram Altın (₺)</label><input id="kur_GRAM_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_CEYREK_ALTIN">Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_CUMHURIYET_ALTIN">Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_BILEZIK_22">22 Ayar Bilezik (gr ₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" inputmode="decimal"></div>
           </div>
-          <button type="button" class="btn2" onclick="bilezik22Hesapla()">24 Ayar × 0.916 ile Bileziği Güncelle</button>
-          <button type="button" class="btnGray" onclick="varsayilanKuraDon()">Varsayılan Kurlara Dön</button>
+          <button type="button" class="btn2" id="btnBilezik22">24 Ayar × 0.916 ile Bileziği Güncelle</button>
+          <button type="button" class="btnGray" id="btnVarsayilanKur">Varsayılan Kurlara Dön</button>
         </div>
+
         <div id="listeIcerik"></div>
-        <button type="button" class="btnGray" onclick="yedekKopyala()">JSON Yedeğini Kopyala</button>
-        <button type="button" class="btn2" onclick="csvIndir()">CSV / Excel İndir</button>
-        <input type="file" id="yedekDosya" accept=".json,application/json" class="hidden" onchange="yedekYukle(event)">
-        <button type="button" class="btnGray" onclick="document.getElementById('yedekDosya').click()">Yedekten Geri Yükle</button>
-        <button type="button" class="btnAmber" onclick="sifreDegistir()">Şifre Değiştir</button>
-        <button type="button" class="btnRed" onclick="cikis()">Çıkış Yap</button>
+
+        <button type="button" class="btnGray" id="btnYedekKopyala">JSON Yedeğini Kopyala</button>
+        <button type="button" class="btn2" id="btnCsvIndir">CSV / Excel İndir</button>
+        <input type="file" id="yedekDosya" accept=".json,application/json" class="hidden">
+        <button type="button" class="btnGray" id="btnYedekYukle">Yedekten Geri Yükle</button>
+        <button type="button" class="btnAmber" id="btnSifreDegistir">Şifre Değiştir</button>
+        <button type="button" class="btnRed" id="btnCikis">Çıkış Yap</button>
       </div>
     </div>
 
     <div class="card"><h3>Son İşlemler</h3><div id="islemler"></div></div>
-    <div class="card"><h3>Borçlarım</h3><div id="borclar"></div></div>
+    <div class="card">
+      <h3>Borçlarım</h3>
+      <div class="filtreBar">
+        <button type="button" class="mini btn2" data-filtre="hepsi">Tümü</button>
+        <button type="button" class="mini btnGray" data-filtre="acik">Açık</button>
+        <button type="button" class="mini btnGray" data-filtre="odendi">Ödendi</button>
+      </div>
+      <div id="borclar"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    window.addEventListener('error', function(ev) {
-      var el = document.getElementById('jsHata');
-      if (el) el.textContent = 'Script hatası: ' + (ev.message || 'bilinmeyen');
-    });
+    (function () {
+      'use strict';
 
-    const STORAGE_KEY = 'hesap_v2';
-    const AUTH_KEY = 'hesap_auth_v2';
-    const KUR_KEY = 'hesap_kurlar_v1';
-
-    const BIRIM_ETIKET = {
-      TRY: '₺',
-      GRAM_ALTIN: 'gr 24 ayar altın',
-      CEYREK_ALTIN: 'çeyrek',
-      CUMHURIYET_ALTIN: 'cumhuriyet',
-      BILEZIK_22: 'gr 22 ayar bilezik',
-      USD: 'USD'
-    };
-
-    const VARSAYILAN_KURLAR = {
-      TRY: 1,
-      USD: 51.84,
-      GRAM_ALTIN: 5967.74,
-      CEYREK_ALTIN: 9757.25,
-      CUMHURIYET_ALTIN: 39850.00,
-      BILEZIK_22: 5466.45,
-      kaynak: 'Varsayılan',
-      guncelleme: '-'
-    };
-
-    let toastTimer = null;
-    function bildirimMesaji(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function parseLocalDate(isoStr) {
-      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
-      const [y, m, d] = isoStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function formatDateTr(isoStr) {
-      const d = parseLocalDate(isoStr);
-      return d ? d.toLocaleDateString('tr-TR') : '-';
-    }
-
-    function genId() {
-      return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-    }
-
-    function loadKurlar() {
-      try {
-        const raw = localStorage.getItem(KUR_KEY);
-        if (!raw) return { ...VARSAYILAN_KURLAR };
-        return { ...VARSAYILAN_KURLAR, ...JSON.parse(raw), TRY: 1 };
-      } catch (e) {
-        return { ...VARSAYILAN_KURLAR };
+      function hataYaz(msg) {
+        var el = document.getElementById('jsHata');
+        if (el) el.textContent = msg;
       }
-    }
 
-    let kurlar = loadKurlar();
-
-    function saveKurlar() {
-      try { localStorage.setItem(KUR_KEY, JSON.stringify(kurlar)); } catch (e) {}
-      kurInputlariniDoldur();
-      goster();
-      vadeKontrol();
-      onizlemeGuncelle();
-    }
-
-    function kurInputlariniDoldur() {
-      ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'].forEach(k => {
-        const el = document.getElementById('kur_' + k);
-        if (el) el.value = Number(kurlar[k] || 0);
+      window.addEventListener('error', function (ev) {
+        hataYaz('Hata: ' + (ev && ev.message ? ev.message : 'Bilinmeyen script hatası'));
       });
-      const info = document.getElementById('kurBilgi');
-      if (info) {
-        info.innerHTML = '<b>Kur:</b> USD ₺' + Number(kurlar.USD).toFixed(2) + ' · 24A Gr ₺' + Number(kurlar.GRAM_ALTIN).toLocaleString('tr-TR') + ' · Çeyrek ₺' + Number(kurlar.CEYREK_ALTIN).toLocaleString('tr-TR');
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        hataYaz('Bağlantı/işlem hatası: ' + (ev && ev.reason ? String(ev.reason) : 'Bilinmeyen'));
+      });
+
+      var STORAGE_KEY = 'hesap_v2';
+      var AUTH_KEY = 'hesap_auth_v2';
+      var KUR_KEY = 'hesap_kurlar_v1';
+      var SESSION_KEY = 'hesap_logged_in';
+
+      var BIRIM_ETIKET = {
+        TRY: '₺',
+        GRAM_ALTIN: 'gr 24 ayar altın',
+        CEYREK_ALTIN: 'çeyrek',
+        CUMHURIYET_ALTIN: 'cumhuriyet',
+        BILEZIK_22: 'gr 22 ayar bilezik',
+        USD: 'USD'
+      };
+
+      var VARSAYILAN_KURLAR = {
+        TRY: 1,
+        USD: 51.84,
+        GRAM_ALTIN: 5967.74,
+        CEYREK_ALTIN: 9757.25,
+        CUMHURIYET_ALTIN: 39850.00,
+        BILEZIK_22: 5466.45,
+        kaynak: 'Varsayılan',
+        guncelleme: '-'
+      };
+
+      var memStore = {};
+      function storageGet(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
       }
-    }
+      function storageSet(k, v) {
+        try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
+      }
+      function storageRemove(k) {
+        try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; }
+      }
+      function sessionGet(k) {
+        try { return window.sessionStorage.getItem(k); } catch (e) { return memStore['s_' + k] || null; }
+      }
+      function sessionSet(k, v) {
+        try { window.sessionStorage.setItem(k, v); } catch (e) { memStore['s_' + k] = v; }
+      }
+      function sessionRemove(k) {
+        try { window.sessionStorage.removeItem(k); } catch (e) { delete memStore['s_' + k]; }
+      }
 
-    function manuelKurKaydet() {
-      ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'].forEach(k => {
-        const el = document.getElementById('kur_' + k);
-        const val = Number(el && el.value);
-        if (Number.isFinite(val) && val > 0) kurlar[k] = val;
-      });
-      kurlar.kaynak = 'Manuel';
-      kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      saveKurlar();
-      bildirimMesaji('Manuel kurlar kaydedildi.');
-    }
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      }
 
-    function bilezik22Hesapla() {
-      const gram24 = Number(document.getElementById('kur_GRAM_ALTIN')?.value || kurlar.GRAM_ALTIN || 0);
-      if (!Number.isFinite(gram24) || gram24 <= 0) return bildirimMesaji('Geçerli 24 ayar gram kuru girin.');
-      kurlar.GRAM_ALTIN = gram24;
-      kurlar.BILEZIK_22 = Number((gram24 * 0.916).toFixed(2));
-      kurlar.kaynak = 'Manuel (22A×0.916)';
-      saveKurlar();
-      bildirimMesaji('22 ayar bilezik kuru güncellendi.');
-    }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-    function varsayilanKuraDon() {
-      kurlar = { ...VARSAYILAN_KURLAR };
-      saveKurlar();
-      bildirimMesaji('Varsayılan kurlara dönüldü.');
-    }
+      function genId() {
+        return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      }
 
-    async function kurlariGuncelle(bildirimGoster = false) {
-      let guncellendi = false;
-      try {
-        const res = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY');
-        if (res.ok) {
-          const rows = await res.json();
-          const usdRow = Array.isArray(rows) ? rows.find(r => r.quote === 'TRY') : null;
-          const usdTry = usdRow ? Number(usdRow.rate) : Number(rows && rows.rates && rows.rates.TRY);
-          if (Number.isFinite(usdTry) && usdTry > 0) {
-            const oran = usdTry / (Number(kurlar.USD) || usdTry);
-            kurlar.USD = Number(usdTry.toFixed(2));
-            if (!String(kurlar.kaynak || '').startsWith('Manuel') && Math.abs(oran - 1) > 0.0001) {
-              kurlar.GRAM_ALTIN = Number((kurlar.GRAM_ALTIN * oran).toFixed(2));
-              kurlar.CEYREK_ALTIN = Number((kurlar.CEYREK_ALTIN * oran).toFixed(2));
-              kurlar.CUMHURIYET_ALTIN = Number((kurlar.CUMHURIYET_ALTIN * oran).toFixed(2));
-              kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
+      function parseDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        var p = iso.split('-');
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      }
+
+      function fmtDate(iso) {
+        var d = parseDate(iso);
+        return d ? d.toLocaleDateString('tr-TR') : '-';
+      }
+
+      function loadKurlar() {
+        try {
+          var raw = storageGet(KUR_KEY);
+          if (!raw) return Object.assign({}, VARSAYILAN_KURLAR);
+          var p = JSON.parse(raw);
+          return Object.assign({}, VARSAYILAN_KURLAR, p || {}, { TRY: 1 });
+        } catch (e) {
+          return Object.assign({}, VARSAYILAN_KURLAR);
+        }
+      }
+
+      var kurlar = loadKurlar();
+      var borcFiltre = 'hepsi';
+
+      function saveKurlar() {
+        storageSet(KUR_KEY, JSON.stringify(kurlar));
+        kurInputlariDoldur();
+        goster();
+        vadeKontrol();
+        onizlemeGuncelle();
+      }
+
+      function kurInputlariniDoldur() {
+        var keys = ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'];
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var el = document.getElementById('kur_' + k);
+          if (el) el.value = Number(kurlar[k] || 0);
+        }
+        var info = document.getElementById('kurBilgi');
+        if (info) {
+          info.innerHTML = '<b>Kur:</b> USD ₺' + Number(kurlar.USD).toFixed(2) +
+            ' · 24A Gr ₺' + Number(kurlar.GRAM_ALTIN).toLocaleString('tr-TR') +
+            ' · Çeyrek ₺' + Number(kurlar.CEYREK_ALTIN).toLocaleString('tr-TR') +
+            ' <span class="small">(' + esc(kurlar.kaynak) + ' ' + esc(kurlar.guncelleme) + ')</span>';
+        }
+      }
+
+      function manuelKurKaydet() {
+        var keys = ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'];
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var el = document.getElementById('kur_' + k);
+          var val = Number(el && el.value);
+          if (isFinite(val) && val > 0) kurlar[k] = val;
+        }
+        kurlar.kaynak = 'Manuel';
+        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        saveKurlar();
+        toast('Manuel kurlar kaydedildi.');
+      }
+
+      function bilezik22Hesapla() {
+        var el = document.getElementById('kur_GRAM_ALTIN');
+        var gram24 = Number((el && el.value) || kurlar.GRAM_ALTIN || 0);
+        if (!isFinite(gram24) || gram24 <= 0) {
+          toast('Geçerli 24 ayar gram altın kuru girin.');
+          return;
+        }
+        kurlar.GRAM_ALTIN = gram24;
+        kurlar.BILEZIK_22 = Number((gram24 * 0.916).toFixed(2));
+        kurlar.kaynak = 'Manuel (22A×0.916)';
+        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        saveKurlar();
+        toast('22 ayar bilezik kuru 24A × 0.916 olarak güncellendi.');
+      }
+
+      function varsayilanKuraDon() {
+        kurlar = Object.assign({}, VARSAYILAN_KURLAR);
+        saveKurlar();
+        toast('Varsayılan kurlara dönüldü.');
+      }
+
+      function kurlariGuncelle(bildirimGoster) {
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+
+        fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', ctrl ? { signal: ctrl.signal } : {})
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (rows) {
+            if (timer) clearTimeout(timer);
+            var usdTry = 0;
+            if (Array.isArray(rows)) {
+              for (var i = 0; i < rows.length; i++) {
+                if (rows[i] && rows[i].quote === 'TRY') { usdTry = Number(rows[i].rate); break; }
+              }
+            } else if (rows && rows.rates && rows.rates.TRY) {
+              usdTry = Number(rows.rates.TRY);
             }
-            kurlar.kaynak = 'Canlı USD';
-            guncellendi = true;
+            if (isFinite(usdTry) && usdTry > 0) {
+              var eski = Number(kurlar.USD) || usdTry;
+              var oran = usdTry / eski;
+              kurlar.USD = Number(usdTry.toFixed(2));
+              if (String(kurlar.kaynak || '').indexOf('Manuel') !== 0 && Math.abs(oran - 1) > 0.0001) {
+                kurlar.GRAM_ALTIN = Number((kurlar.GRAM_ALTIN * oran).toFixed(2));
+                kurlar.CEYREK_ALTIN = Number((kurlar.CEYREK_ALTIN * oran).toFixed(2));
+                kurlar.CUMHURIYET_ALTIN = Number((kurlar.CUMHURIYET_ALTIN * oran).toFixed(2));
+                kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
+              }
+              kurlar.kaynak = 'Canlı USD';
+              kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+              saveKurlar();
+              if (bildirimGoster) toast('USD kuru güncellendi.');
+            } else {
+              kurInputlariniDoldur();
+              if (bildirimGoster) toast('Canlı kur alınamadı; kayıtlı kurlar kullanılıyor.');
+            }
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            kurInputlariniDoldur();
+            if (bildirimGoster) toast('Canlı kur alınamadı; kayıtlı kurlar kullanılıyor.');
+          });
+      }
+
+      function borcTlKarsiligi(b) {
+        var birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
+        return Number(b.tu || 0) * Number(kurlar[birim] || 1);
+      }
+
+      function borcBirimDegisti() {
+        var birim = document.getElementById('borcBirim').value;
+        var inp = document.getElementById('borcTutar');
+        if (birim === 'TRY') inp.placeholder = 'Tutar ₺';
+        else if (birim === 'GRAM_ALTIN' || birim === 'BILEZIK_22') inp.placeholder = 'Gram miktarı (Örn: 10)';
+        else if (birim === 'USD') inp.placeholder = 'Dolar miktarı (Örn: 500)';
+        else inp.placeholder = 'Adet (Örn: 2)';
+        onizlemeGuncelle();
+      }
+
+      function onizlemeGuncelle() {
+        var birim = document.getElementById('borcBirim').value;
+        var miktar = Number(document.getElementById('borcTutar').value || 0);
+        var el = document.getElementById('borcTahmin');
+        if (el) {
+          var tl = miktar > 0 ? miktar * Number(kurlar[birim] || 1) : 0;
+          el.textContent = 'Tahmini TL karşılığı: ₺' + Math.round(tl).toLocaleString('tr-TR');
+        }
+      }
+
+      function loadData() {
+        try {
+          var raw = storageGet(STORAGE_KEY) || storageGet('hesap');
+          if (!raw) return { islemler: [], borclar: [] };
+          var p = JSON.parse(raw);
+          return {
+            islemler: Array.isArray(p && p.islemler) ? p.islemler : [],
+            borclar: Array.isArray(p && p.borclar) ? p.borclar : []
+          };
+        } catch (e) {
+          return { islemler: [], borclar: [] };
+        }
+      }
+
+      var data = loadData();
+
+      function getAuth() {
+        try {
+          var a = JSON.parse(storageGet(AUTH_KEY) || 'null');
+          if (a && a.user && a.pass) return a;
+        } catch (e) {}
+        return { user: 'admin', pass: '1234' };
+      }
+
+      function girisSifirla() {
+        storageRemove(AUTH_KEY);
+        storageRemove('hesap_auth_v1');
+        sessionRemove(SESSION_KEY);
+        document.getElementById('u').value = 'admin';
+        document.getElementById('p').value = '1234';
+        hataYaz('');
+        toast('Giriş kaydı sıfırlandı: admin / 1234');
+      }
+
+      function paneliAc() {
+        sessionSet(SESSION_KEY, '1');
+        document.getElementById('login').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        hataYaz('');
+        kurInputlariniDoldur();
+        goster();
+        vadeKontrol();
+        kurlariGuncelle(false);
+      }
+
+      function giris() {
+        var u = String(document.getElementById('u').value || '').trim().toLowerCase();
+        var p = String(document.getElementById('p').value || '').trim();
+        var auth = getAuth();
+        if (u === String(auth.user).toLowerCase() && p === String(auth.pass)) {
+          paneliAc();
+        } else {
+          toast('Hatalı kullanıcı adı veya şifre!');
+        }
+      }
+
+      function sifreDegistir() {
+        var yeni = window.prompt('Yeni şifre (en az 4 karakter):');
+        if (!yeni || yeni.trim().length < 4) {
+          toast('Şifre en az 4 karakter olmalı.');
+          return;
+        }
+        var auth = getAuth();
+        auth.pass = yeni.trim();
+        storageSet(AUTH_KEY, JSON.stringify(auth));
+        toast('Şifre güncellendi.');
+      }
+
+      function sekme(id, el) {
+        var ids = ['islem', 'borc', 'liste'];
+        for (var i = 0; i < ids.length; i++) {
+          document.getElementById(ids[i]).classList.add('hidden');
+        }
+        document.getElementById(id).classList.remove('hidden');
+        var btns = document.querySelectorAll('.tabs button');
+        for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+        if (el) el.classList.add('active');
+        if (id === 'liste') { kurInputlariniDoldur(); listeGoster(); }
+      }
+
+      function kaydet() {
+        storageSet(STORAGE_KEY, JSON.stringify(data));
+        goster();
+        vadeKontrol();
+      }
+
+      function ekle() {
+        var t = document.getElementById('tur').value;
+        var a = String(document.getElementById('aciklama').value || '').trim();
+        var tu = Number(document.getElementById('tutar').value);
+        var k = document.getElementById('kat').value;
+        if (!a || !isFinite(tu) || tu <= 0) {
+          toast('Geçerli açıklama ve tutar girin.');
+          return;
+        }
+        data.islemler.unshift({ id: genId(), t: t, a: a, tu: tu, k: k, tarih: new Date().toLocaleDateString('tr-TR') });
+        document.getElementById('aciklama').value = '';
+        document.getElementById('tutar').value = '';
+        kaydet();
+        toast('İşlem kaydedildi.');
+      }
+
+      function borcEkle() {
+        var t = document.getElementById('borcTur').value;
+        var birim = document.getElementById('borcBirim').value;
+        var k = String(document.getElementById('kisi').value || '').trim();
+        var tu = Number(document.getElementById('borcTutar').value);
+        var v = document.getElementById('vade').value;
+        if (!k || !isFinite(tu) || tu <= 0) {
+          toast('Geçerli kişi adı ve miktar girin.');
+          return;
+        }
+        data.borclar.unshift({ id: genId(), t: t, birim: birim, k: k, tu: tu, v: v, odendi: false });
+        document.getElementById('kisi').value = '';
+        document.getElementById('borcTutar').value = '';
+        document.getElementById('vade').value = '';
+        onizlemeGuncelle();
+        kaydet();
+        toast('Borç kaydedildi.');
+      }
+
+      function borcDurumDegistir(id) {
+        for (var i = 0; i < data.borclar.length; i++) {
+          if (data.borclar[i].id === id) {
+            data.borclar[i].odendi = !data.borclar[i].odendi;
+            break;
           }
         }
-      } catch (e) {}
-      saveKurlar();
-      if (bildirimGoster) bildirimMesaji(guncellendi ? 'USD kuru güncellendi.' : 'Kayıtlı/manuel kurlar kullanılıyor.');
-    }
-
-    function borcTlKarsiligi(b) {
-      const birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
-      return Number(b.tu || 0) * Number(kurlar[birim] || 1);
-    }
-
-    function borcBirimDegisti() {
-      const birim = document.getElementById('borcBirim').value;
-      const tutarInput = document.getElementById('borcTutar');
-      if (birim === 'TRY') tutarInput.placeholder = 'Tutar ₺';
-      else if (birim === 'GRAM_ALTIN' || birim === 'BILEZIK_22') tutarInput.placeholder = 'Gram miktarı (Örn: 10)';
-      else if (birim === 'USD') tutarInput.placeholder = 'Dolar miktarı (Örn: 500)';
-      else tutarInput.placeholder = 'Adet (Örn: 2)';
-      onizlemeGuncelle();
-    }
-
-    function onizlemeGuncelle() {
-      const birim = document.getElementById('borcBirim').value;
-      const miktar = Number(document.getElementById('borcTutar').value || 0);
-      const tl = miktar > 0 ? miktar * Number(kurlar[birim] || 1) : 0;
-      const el = document.getElementById('borcTahmin');
-      if (el) el.textContent = 'Tahmini TL karşılığı: ₺' + tl.toLocaleString('tr-TR', { maximumFractionDigits: 0 });
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hesap');
-        if (!raw) return { islemler: [], borclar: [] };
-        const parsed = JSON.parse(raw);
-        return {
-          islemler: Array.isArray(parsed.islemler) ? parsed.islemler : [],
-          borclar: Array.isArray(parsed.borclar) ? parsed.borclar : []
-        };
-      } catch (e) {
-        return { islemler: [], borclar: [] };
+        kaydet();
+        if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
       }
-    }
 
-    let data = loadData();
+      function sil(id, tur) {
+        if (!window.confirm('Bu kayıt silinsin mi?')) return;
+        data[tur] = data[tur].filter(function (x) { return x.id !== id; });
+        kaydet();
+        if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
+      }
 
-    function getAuth() {
-      try {
-        const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
-        if (auth && auth.user && auth.pass) return auth;
-      } catch (e) {}
-      return { user: 'admin', pass: '1234' };
-    }
+      function formatBorcMiktar(b) {
+        var birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
+        if (birim === 'TRY') return '₺' + Number(b.tu).toLocaleString('tr-TR');
+        return Number(b.tu).toLocaleString('tr-TR') + ' ' + BIRIM_ETIKET[birim];
+      }
 
-    function girisSifirla() {
-      try {
-        localStorage.removeItem(AUTH_KEY);
-        localStorage.removeItem('hesap_auth_v1');
-        sessionStorage.removeItem('hesap_logged_in');
-      } catch (e) {}
-      document.getElementById('u').value = 'admin';
-      document.getElementById('p').value = '1234';
-      bildirimMesaji('Giriş kaydı sıfırlandı: admin / 1234');
-    }
+      function goster() {
+        var g = 0, gd = 0, i;
+        for (i = 0; i < data.islemler.length; i++) {
+          if (data.islemler[i].t === 'gelir') g += Number(data.islemler[i].tu || 0);
+          else gd += Number(data.islemler[i].tu || 0);
+        }
+        var bakiye = g - gd;
+        var bEl = document.getElementById('bakiye');
+        bEl.textContent = (bakiye < 0 ? '-₺' : '₺') + Math.abs(bakiye).toLocaleString('tr-TR');
+        bEl.className = 'big ' + (bakiye >= 0 ? 'green' : 'red');
+        document.getElementById('gelir').textContent = '₺' + g.toLocaleString('tr-TR');
+        document.getElementById('gider').textContent = '₺' + gd.toLocaleString('tr-TR');
 
-    function giris() {
-      try {
-        const u = document.getElementById('u').value.trim().toLowerCase();
-        const p = document.getElementById('p').value.trim();
-        const auth = getAuth();
-        if (u === auth.user.toLowerCase() && p === auth.pass) {
-          try { sessionStorage.setItem('hesap_logged_in', '1'); } catch (e) {}
-          document.getElementById('login').classList.add('hidden');
-          document.getElementById('app').classList.remove('hidden');
-          kurInputlariniDoldur();
-          goster();
-          vadeKontrol();
-          kurlariGuncelle(false);
+        var acikBorc = 0, acikAlacak = 0;
+        for (i = 0; i < data.borclar.length; i++) {
+          var b = data.borclar[i];
+          if (b.odendi) continue;
+          if (b.t === 'borcum') acikBorc += borcTlKarsiligi(b);
+          else acikAlacak += borcTlKarsiligi(b);
+        }
+        document.getElementById('acikBorcTl').textContent = '₺' + Math.round(acikBorc).toLocaleString('tr-TR');
+        document.getElementById('acikAlacakTl').textContent = '₺' + Math.round(acikAlacak).toLocaleString('tr-TR');
+
+        var iHtml = '';
+        var sonIslemler = data.islemler.slice(0, 10);
+        for (i = 0; i < sonIslemler.length; i++) {
+          var x = sonIslemler[i];
+          iHtml += '<div class="item"><span>' + esc(x.a) + '<br><small class="small">' + esc(x.k) + ' - ' + esc(x.tarih) + '</small></span>' +
+            '<b class="' + (x.t === 'gelir' ? 'green' : 'red') + '">' + (x.t === 'gelir' ? '+' : '-') + '₺' + Number(x.tu).toLocaleString('tr-TR') + '</b></div>';
+        }
+        document.getElementById('islemler').innerHTML = iHtml || '<p class="small">Henüz işlem yok.</p>';
+
+        var filtrelenmis = data.borclar.filter(function (item) {
+          if (borcFiltre === 'acik') return !item.odendi;
+          if (borcFiltre === 'odendi') return item.odendi;
+          return true;
+        });
+
+        var bHtml = '';
+        for (i = 0; i < filtrelenmis.length; i++) {
+          var y = filtrelenmis[i];
+          var tlNot = y.birim !== 'TRY' ? ' · ≈ ₺' + Math.round(borcTlKarsiligi(y)).toLocaleString('tr-TR') : '';
+          bHtml += '<div class="item"><span class="' + (y.odendi ? 'muted' : '') + '">' + esc(y.k) +
+            (y.odendi ? '<span class="badge">Ödendi</span>' : '') +
+            '<br><small class="small">' + (y.t === 'borcum' ? 'Ödeyeceğim' : 'Alacağım') + ' - Vade: ' + fmtDate(y.v) + tlNot + '</small></span>' +
+            '<div class="actions"><b class="' + (y.t === 'borcum' ? 'red' : 'green') + '">' + formatBorcMiktar(y) + '</b>' +
+            '<button type="button" class="mini btn2" data-borc-id="' + esc(y.id) + '">' + (y.odendi ? 'Geri Al' : 'Ödendi') + '</button></div></div>';
+        }
+        document.getElementById('borclar').innerHTML = bHtml || '<p class="small">Borç kaydı yok.</p>';
+      }
+
+      function listeGoster() {
+        var i, iHtml = '', bHtml = '';
+        for (i = 0; i < data.islemler.length; i++) {
+          var x = data.islemler[i];
+          iHtml += '<div class="item"><span>' + esc(x.a) + ' <small class="small">(' + esc(x.tarih) + ')</small></span>' +
+            '<div class="actions"><b>₺' + Number(x.tu).toLocaleString('tr-TR') + '</b>' +
+            '<button type="button" class="mini btnRed" data-sil-tur="islemler" data-sil-id="' + esc(x.id) + '">Sil</button></div></div>';
+        }
+        for (i = 0; i < data.borclar.length; i++) {
+          var y = data.borclar[i];
+          bHtml += '<div class="item"><span class="' + (y.odendi ? 'muted' : '') + '">' + esc(y.k) +
+            ' <small class="small">(' + formatBorcMiktar(y) + ' · ≈ ₺' + Math.round(borcTlKarsiligi(y)).toLocaleString('tr-TR') + ')</small></span>' +
+            '<div class="actions"><button type="button" class="mini btn2" data-borc-id="' + esc(y.id) + '">' + (y.odendi ? 'Geri Al' : 'Ödendi') + '</button>' +
+            '<button type="button" class="mini btnRed" data-sil-tur="borclar" data-sil-id="' + esc(y.id) + '">Sil</button></div></div>';
+        }
+        document.getElementById('listeIcerik').innerHTML =
+          '<h4>Tüm İşlemler</h4>' + (iHtml || '<p class="small">İşlem kaydı yok.</p>') +
+          '<h4>Tüm Borçlar</h4>' + (bHtml || '<p class="small">Borç kaydı yok.</p>');
+      }
+
+      function yedekKopyala() {
+        var txt = JSON.stringify({ islemler: data.islemler, borclar: data.borclar, kurlar: kurlar }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            toast('JSON yedeği kopyalandı.');
+          }).catch(function () {
+            window.prompt('Yedeği kopyalayın:', txt);
+          });
         } else {
-          bildirimMesaji('Hatalı kullanıcı adı veya şifre!');
+          window.prompt('Yedeği kopyalayın:', txt);
         }
-      } catch (e) {
-        alert('Giriş hatası: ' + e.message);
       }
-    }
 
-    function sifreDegistir() {
-      const yeni = prompt('Yeni şifrenizi girin (en az 4 karakter):');
-      if (!yeni || yeni.trim().length < 4) return bildirimMesaji('Şifre en az 4 karakter olmalı.');
-      const auth = getAuth();
-      auth.pass = yeni.trim();
-      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-      bildirimMesaji('Şifre güncellendi.');
-    }
-
-    function sekme(id, el) {
-      ['islem', 'borc', 'liste'].forEach(x => document.getElementById(x).classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
-      if (id === 'liste') { kurInputlariniDoldur(); listeGoster(); }
-    }
-
-    function kaydet() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-      goster();
-      vadeKontrol();
-    }
-
-    function ekle() {
-      const t = document.getElementById('tur').value;
-      const a = document.getElementById('aciklama').value.trim();
-      const tu = Number(document.getElementById('tutar').value);
-      const k = document.getElementById('kat').value;
-      if (!a || !Number.isFinite(tu) || tu <= 0) return bildirimMesaji('Geçerli açıklama ve tutar girin.');
-      data.islemler.unshift({ id: genId(), t, a, tu, k, tarih: new Date().toLocaleDateString('tr-TR') });
-      document.getElementById('aciklama').value = '';
-      document.getElementById('tutar').value = '';
-      kaydet();
-      bildirimMesaji('İşlem kaydedildi.');
-    }
-
-    function borcEkle() {
-      const t = document.getElementById('borcTur').value;
-      const birim = document.getElementById('borcBirim').value;
-      const k = document.getElementById('kisi').value.trim();
-      const tu = Number(document.getElementById('borcTutar').value);
-      const v = document.getElementById('vade').value;
-      if (!k || !Number.isFinite(tu) || tu <= 0) return bildirimMesaji('Geçerli kişi adı ve miktar girin.');
-      data.borclar.unshift({ id: genId(), t, birim, k, tu, v, odendi: false });
-      document.getElementById('kisi').value = '';
-      document.getElementById('borcTutar').value = '';
-      document.getElementById('vade').value = '';
-      onizlemeGuncelle();
-      kaydet();
-      bildirimMesaji('Borç kaydedildi.');
-    }
-
-    function borcDurumDegistir(id) {
-      const item = data.borclar.find(x => x.id === id);
-      if (!item) return;
-      item.odendi = !item.odendi;
-      kaydet();
-      if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
-    }
-
-    function sil(id, tur) {
-      if (!confirm('Bu kayıt silinsin mi?')) return;
-      data[tur] = data[tur].filter(x => x.id !== id);
-      kaydet();
-      if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
-    }
-
-    function formatBorcMiktar(b) {
-      const birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
-      if (birim === 'TRY') return '₺' + Number(b.tu).toLocaleString('tr-TR');
-      return Number(b.tu).toLocaleString('tr-TR') + ' ' + BIRIM_ETIKET[birim];
-    }
-
-    function goster() {
-      const g = data.islemler.filter(x => x.t === 'gelir').reduce((s, x) => s + Number(x.tu || 0), 0);
-      const gd = data.islemler.filter(x => x.t === 'gider').reduce((s, x) => s + Number(x.tu || 0), 0);
-      const bakiye = g - gd;
-      const bakiyeEl = document.getElementById('bakiye');
-      bakiyeEl.innerText = (bakiye < 0 ? '-₺' : '₺') + Math.abs(bakiye).toLocaleString('tr-TR');
-      bakiyeEl.className = 'big ' + (bakiye >= 0 ? 'green' : 'red');
-      document.getElementById('gelir').innerText = '₺' + g.toLocaleString('tr-TR');
-      document.getElementById('gider').innerText = '₺' + gd.toLocaleString('tr-TR');
-
-      const acikBorcTl = data.borclar.filter(x => !x.odendi && x.t === 'borcum').reduce((s, x) => s + borcTlKarsiligi(x), 0);
-      const acikAlacakTl = data.borclar.filter(x => !x.odendi && x.t === 'alacak').reduce((s, x) => s + borcTlKarsiligi(x), 0);
-      document.getElementById('acikBorcTl').innerText = '₺' + Math.round(acikBorcTl).toLocaleString('tr-TR');
-      document.getElementById('acikAlacakTl').innerText = '₺' + Math.round(acikAlacakTl).toLocaleString('tr-TR');
-
-      document.getElementById('islemler').innerHTML = data.islemler.slice(0, 10).map(x =>
-        '<div class="item"><span>' + escapeHtml(x.a) + '<br><small class="small">' + escapeHtml(x.k) + ' - ' + escapeHtml(x.tarih) + '</small></span>' +
-        '<b class="' + (x.t === 'gelir' ? 'green' : 'red') + '">' + (x.t === 'gelir' ? '+' : '-') + '₺' + Number(x.tu).toLocaleString('tr-TR') + '</b></div>'
-      ).join('') || '<p class="small">Henüz işlem yok.</p>';
-
-      document.getElementById('borclar').innerHTML = data.borclar.map(x => {
-        const tlNot = x.birim !== 'TRY' ? ' · ≈ ₺' + Math.round(borcTlKarsiligi(x)).toLocaleString('tr-TR') : '';
-        return '<div class="item"><span class="' + (x.odendi ? 'muted' : '') + '">' + escapeHtml(x.k) +
-          (x.odendi ? '<span class="badge">Ödendi</span>' : '') +
-          '<br><small class="small">' + (x.t === 'borcum' ? 'Ödeyeceğim' : 'Alacağım') + ' - Vade: ' + formatDateTr(x.v) + tlNot + '</small></span>' +
-          '<div class="actions"><b class="' + (x.t === 'borcum' ? 'red' : 'green') + '">' + formatBorcMiktar(x) + '</b>' +
-          '<button type="button" class="mini btn2" onclick="borcDurumDegistir('' + x.id + '')">' + (x.odendi ? 'Geri Al' : 'Ödendi') + '</button></div></div>';
-      }).join('') || '<p class="small">Borç yok.</p>';
-    }
-
-    function listeGoster() {
-      const islemHtml = data.islemler.map(x =>
-        '<div class="item"><span>' + escapeHtml(x.a) + ' <small class="small">(' + escapeHtml(x.tarih) + ')</small></span>' +
-        '<div class="actions"><b>₺' + Number(x.tu).toLocaleString('tr-TR') + '</b>' +
-        '<button type="button" class="mini btnRed" onclick="sil('' + x.id + '','islemler')">Sil</button></div></div>'
-      ).join('') || '<p class="small">İşlem kaydı yok.</p>';
-
-      const borcHtml = data.borclar.map(x =>
-        '<div class="item"><span class="' + (x.odendi ? 'muted' : '') + '">' + escapeHtml(x.k) + ' <small class="small">(' + formatBorcMiktar(x) + ')</small></span>' +
-        '<div class="actions"><button type="button" class="mini btn2" onclick="borcDurumDegistir('' + x.id + '')">' + (x.odendi ? 'Geri Al' : 'Ödendi') + '</button>' +
-        '<button type="button" class="mini btnRed" onclick="sil('' + x.id + '','borclar')">Sil</button></div></div>'
-      ).join('') || '<p class="small">Borç kaydı yok.</p>';
-
-      document.getElementById('listeIcerik').innerHTML = '<h4>Tüm İşlemler</h4>' + islemHtml + '<h4>Tüm Borçlar</h4>' + borcHtml;
-    }
-
-    async function yedekKopyala() {
-      const txt = JSON.stringify({ ...data, kurlar }, null, 2);
-      try { await navigator.clipboard.writeText(txt); bildirimMesaji('JSON yedeği kopyalandı.'); }
-      catch (e) { prompt('Yedeği kopyalayın:', txt); }
-    }
-
-    function csvIndir() {
-      const rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Birim/Kategori', 'Miktar', 'TL_Karsiligi', 'Vade/Tarih', 'Durum']];
-      data.islemler.forEach(x => rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tu, x.tarih, 'Tamamlandi']));
-      data.borclar.forEach(x => rows.push(['BORC', x.t, x.k, x.birim, x.tu, Math.round(borcTlKarsiligi(x)), x.v || '-', x.odendi ? 'Odendi' : 'Acik']));
-      const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'hesaptakip-' + new Date().toISOString().slice(0, 10) + '.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function yedekYukle(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          if (!Array.isArray(parsed.islemler) || !Array.isArray(parsed.borclar)) return bildirimMesaji('Geçersiz yedek.');
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-          if (parsed.kurlar) { kurlar = { ...VARSAYILAN_KURLAR, ...parsed.kurlar, TRY: 1 }; localStorage.setItem(KUR_KEY, JSON.stringify(kurlar)); }
-          data = loadData();
-          kaydet();
-          bildirimMesaji('Yedek geri yüklendi.');
-        } catch (e) { bildirimMesaji('JSON okunamadı.'); }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function cikis() {
-      try { sessionStorage.removeItem('hesap_logged_in'); } catch (e) {}
-      location.reload();
-    }
-
-    function vadeKontrol() {
-      const bugun = new Date();
-      bugun.setHours(0, 0, 0, 0);
-      const uyari = [];
-      data.borclar.forEach(x => {
-        if (x.odendi || !x.v) return;
-        const vade = parseLocalDate(x.v);
-        if (!vade) return;
-        const fark = Math.round((vade - bugun) / 86400000);
-        if (fark >= 0 && fark <= 3) uyari.push('⚠️ ' + escapeHtml(x.k) + ' - ' + formatBorcMiktar(x) + ' - ' + (fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'));
-        else if (fark < 0) uyari.push('🚨 ' + escapeHtml(x.k) + ' - ' + formatBorcMiktar(x) + ' - VADESİ ' + Math.abs(fark) + ' GÜN GEÇTİ!');
-      });
-      document.getElementById('vadeKutusu').innerHTML = uyari.length ? '<div class="uyari">' + uyari.join('<br>') + '</div>' : '';
-    }
-
-    (function init() {
-      try {
-        if (sessionStorage.getItem('hesap_logged_in') === '1') {
-          document.getElementById('login').classList.add('hidden');
-          document.getElementById('app').classList.remove('hidden');
-          kurInputlariniDoldur();
-          goster();
-          vadeKontrol();
-          kurlariGuncelle(false);
+      function csvIndir() {
+        var rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Birim/Kategori', 'Miktar', 'TL_Karsiligi', 'Vade/Tarih', 'Durum']];
+        var i;
+        for (i = 0; i < data.islemler.length; i++) {
+          var x = data.islemler[i];
+          rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tu, x.tarih, 'Tamamlandi']);
         }
-      } catch (e) {}
+        for (i = 0; i < data.borclar.length; i++) {
+          var y = data.borclar[i];
+          rows.push(['BORC', y.t, y.k, y.birim, y.tu, Math.round(borcTlKarsiligi(y)), y.v || '-', y.odendi ? 'Odendi' : 'Acik']);
+        }
+        var lines = [];
+        for (i = 0; i < rows.length; i++) {
+          var cols = [];
+          for (var j = 0; j < rows[i].length; j++) {
+            cols.push('"' + String(rows[i][j]).replace(/"/g, '""') + '"');
+          }
+          lines.push(cols.join(';'));
+        }
+        var csv = '\uFEFF' + lines.join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'hesaptakip-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('CSV dosyası indirildi.');
+      }
+
+      function yedekYukle(ev) {
+        var f = ev.target && ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          try {
+            var p = JSON.parse(String(r.result || '{}'));
+            if (!Array.isArray(p.islemler) || !Array.isArray(p.borclar)) {
+              toast('Geçersiz yedek formatı.');
+              return;
+            }
+            data = { islemler: p.islemler, borclar: p.borclar };
+            if (p.kurlar && typeof p.kurlar === 'object') {
+              kurlar = Object.assign({}, VARSAYILAN_KURLAR, p.kurlar, { TRY: 1 });
+              storageSet(KUR_KEY, JSON.stringify(kurlar));
+            }
+            kaydet();
+            kurInputlariniDoldur();
+            listeGoster();
+            toast('Yedek geri yüklendi.');
+          } catch (e) {
+            toast('JSON dosyası okunamadı.');
+          }
+        };
+        r.readAsText(f);
+        ev.target.value = '';
+      }
+
+      function cikis() {
+        sessionRemove(SESSION_KEY);
+        window.location.reload();
+      }
+
+      function vadeKontrol() {
+        var bugun = new Date();
+        bugun.setHours(0, 0, 0, 0);
+        var uyari = [];
+        for (var i = 0; i < data.borclar.length; i++) {
+          var x = data.borclar[i];
+          if (x.odendi || !x.v) continue;
+          var v = parseDate(x.v);
+          if (!v) continue;
+          var fark = Math.round((v - bugun) / 86400000);
+          var tlNot = x.birim !== 'TRY' ? ' (≈ ₺' + Math.round(borcTlKarsiligi(x)).toLocaleString('tr-TR') + ')' : '';
+          if (fark >= 0 && fark <= 3) {
+            uyari.push('⚠️ ' + esc(x.k) + ' - ' + formatBorcMiktar(x) + tlNot + ' - ' + (fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'));
+          } else if (fark < 0) {
+            uyari.push('🚨 ' + esc(x.k) + ' - ' + formatBorcMiktar(x) + tlNot + ' - VADESİ ' + Math.abs(fark) + ' GÜN GEÇTİ!');
+          }
+        }
+        document.getElementById('vadeKutusu').innerHTML = uyari.length ? '<div class="uyari">' + uyari.join('<br>') + '</div>' : '';
+      }
+
+      function bindEvents() {
+        document.getElementById('btnGiris').addEventListener('click', giris);
+        document.getElementById('btnSifirla').addEventListener('click', girisSifirla);
+        document.getElementById('p').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') giris();
+        });
+
+        document.getElementById('btnKurGuncelle').addEventListener('click', function () { kurlariGuncelle(true); });
+        document.getElementById('btnIslemKaydet').addEventListener('click', ekle);
+        document.getElementById('btnBorcKaydet').addEventListener('click', borcEkle);
+        document.getElementById('borcBirim').addEventListener('change', borcBirimDegisti);
+        document.getElementById('borcTutar').addEventListener('input', onizlemeGuncelle);
+
+        document.getElementById('btnBilezik22').addEventListener('click', bilezik22Hesapla);
+        document.getElementById('btnVarsayilanKur').addEventListener('click', varsayilanKuraDon);
+
+        var kurKeys = ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'];
+        for (var i = 0; i < kurKeys.length; i++) {
+          document.getElementById('kur_' + kurKeys[i]).addEventListener('change', manuelKurKaydet);
+        }
+
+        document.getElementById('btnYedekKopyala').addEventListener('click', yedekKopyala);
+        document.getElementById('btnCsvIndir').addEventListener('click', csvIndir);
+        document.getElementById('btnYedekYukle').addEventListener('click', function () {
+          document.getElementById('yedekDosya').click();
+        });
+        document.getElementById('yedekDosya').addEventListener('change', yedekYukle);
+        document.getElementById('btnSifreDegistir').addEventListener('click', sifreDegistir);
+        document.getElementById('btnCikis').addEventListener('click', cikis);
+
+        var tabBtns = document.querySelectorAll('.tabs button');
+        for (var j = 0; j < tabBtns.length; j++) {
+          tabBtns[j].addEventListener('click', function () {
+            sekme(this.getAttribute('data-sekme'), this);
+          });
+        }
+
+        var filtreBtns = document.querySelectorAll('.filtreBar button');
+        for (var k = 0; k < filtreBtns.length; k++) {
+          filtreBtns[k].addEventListener('click', function () {
+            borcFiltre = this.getAttribute('data-filtre');
+            var all = document.querySelectorAll('.filtreBar button');
+            for (var m = 0; m < all.length; m++) {
+              all[m].className = all[m] === this ? 'mini btn2' : 'mini btnGray';
+            }
+            goster();
+          });
+        }
+
+        document.getElementById('app').addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target || target.tagName !== 'BUTTON') return;
+          var bId = target.getAttribute('data-borc-id');
+          if (bId) { borcDurumDegistir(bId); return; }
+          var sId = target.getAttribute('data-sil-id');
+          var sTur = target.getAttribute('data-sil-tur');
+          if (sId && sTur) { sil(sId, sTur); }
+        });
+      }
+
+      bindEvents();
+      if (sessionGet(SESSION_KEY) === '1') {
+        paneliAc();
+      }
     })();
   </script>
 </body>
