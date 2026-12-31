@@ -23,6 +23,11 @@
     .uyari{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;border-radius:12px;padding:12px;margin:12px;font-weight:700}
     .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f2a44;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
     .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534;margin-left:6px}
+    .kurBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:10px}
+    .kurGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .kurGrid label{font-size:12px;color:#475569;font-weight:600}
+    .kurGrid input{margin:4px 0 0;padding:9px;font-size:14px}
+    .ozetSatir{display:flex;justify-content:space-between;font-size:13px;color:#334155;padding:4px 0}
   </style>
 </head>
 <body>
@@ -40,11 +45,19 @@
     <div id="vadeKutusu"></div>
 
     <div class="card">
-      <div class="small">Toplam Bakiye</div>
+      <div class="small">Toplam Bakiye (TL)</div>
       <div class="big" id="bakiye">₺0</div>
       <div class="row" style="margin-top:10px">
         <div><div class="small">Gelir</div><div class="big green" id="gelir">₺0</div></div>
         <div><div class="small">Gider</div><div class="big red" id="gider">₺0</div></div>
+      </div>
+      <div style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px">
+        <div class="ozetSatir"><span>Açık Borç (TL karşılığı)</span><b class="red" id="acikBorcTl">₺0</b></div>
+        <div class="ozetSatir"><span>Açık Alacak (TL karşılığı)</span><b class="green" id="acikAlacakTl">₺0</b></div>
+      </div>
+      <div class="kurBar">
+        <div class="small" id="kurBilgi">Kurlar yükleniyor...</div>
+        <button type="button" class="mini btn2" onclick="kurlariGuncelle(true)">Kurları Güncelle</button>
       </div>
     </div>
 
@@ -74,13 +87,35 @@
           <option value="borcum">Benim Borcum (Ödeyeceğim)</option>
           <option value="alacak">Alacağım Var</option>
         </select>
+        <select id="borcBirim" onchange="borcBirimDegisti()">
+          <option value="TRY">TL (₺)</option>
+          <option value="GRAM_ALTIN">24 Ayar Gram Altın (gr)</option>
+          <option value="CEYREK_ALTIN">Çeyrek Altın (adet)</option>
+          <option value="CUMHURIYET_ALTIN">Cumhuriyet Altını (adet)</option>
+          <option value="BILEZIK_22">22 Ayar Bilezik (gr)</option>
+          <option value="USD">Dolar (USD)</option>
+        </select>
         <input id="kisi" placeholder="Kişi Adı">
-        <input id="borcTutar" type="number" min="0.01" step="0.01" placeholder="Tutar ₺">
+        <input id="borcTutar" type="number" min="0.01" step="0.01" placeholder="Miktar / Tutar" oninput="onizlemeGuncelle()">
+        <div class="small" id="borcTahmin" style="margin:2px 0 6px">Tahmini TL karşılığı: ₺0</div>
         <input id="vade" type="date">
         <button type="button" class="btn2" onclick="borcEkle()">Borcu Kaydet</button>
       </div>
 
       <div id="liste" class="hidden">
+        <div class="card" style="margin:0 0 12px;box-shadow:none;border:1px solid #e2e8f0">
+          <h4 style="margin:0 0 6px">Kur Ayarları (TL Karşılığı)</h4>
+          <div class="small">Otomatik USD kuru çekilir; 24 ayar gram altın, bilezik, Cumhuriyet ve çeyrek kurlarını buradan elle güncelleyebilirsiniz.</div>
+          <div class="kurGrid">
+            <div><label>Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
+            <div><label>24 Ayar Gram Altın (₺)</label><input id="kur_GRAM_ALTIN" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
+            <div><label>Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
+            <div><label>Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
+            <div><label>22 Ayar Bilezik (gr ₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" onchange="manuelKurKaydet()"></div>
+          </div>
+          <button type="button" class="btn2" onclick="bilezik22Hesapla()">24 Ayar × 0.916 ile Bileziği Güncelle</button>
+          <button type="button" class="btnGray" onclick="varsayilanKuraDon()">Varsayılan Kurlara Dön</button>
+        </div>
         <div id="listeIcerik"></div>
         <button type="button" class="btnGray" onclick="yedekKopyala()">JSON Yedeğini Kopyala</button>
         <button type="button" class="btn2" onclick="csvIndir()">CSV / Excel İndir</button>
@@ -100,7 +135,27 @@
   <script>
     const STORAGE_KEY = 'hesap_v2';
     const AUTH_KEY = 'hesap_auth_v2';
-    const DEFAULT_DATA = { islemler: [], borclar: [] };
+    const KUR_KEY = 'hesap_kurlar_v1';
+
+    const BIRIM_ETIKET = {
+      TRY: '₺',
+      GRAM_ALTIN: 'gr 24 ayar altın',
+      CEYREK_ALTIN: 'çeyrek',
+      CUMHURIYET_ALTIN: 'cumhuriyet',
+      BILEZIK_22: 'gr 22 ayar bilezik',
+      USD: 'USD'
+    };
+
+    const VARSAYILAN_KURLAR = {
+      TRY: 1,
+      USD: 51.84,
+      GRAM_ALTIN: 5967.74,
+      CEYREK_ALTIN: 9757.25,
+      CUMHURIYET_ALTIN: 39850.00,
+      BILEZIK_22: 5466.45,
+      kaynak: 'Varsayılan',
+      guncelleme: '-'
+    };
 
     let toastTimer = null;
     function bildirimMesaji(msg) {
@@ -137,6 +192,130 @@
         : ('id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));
     }
 
+    function loadKurlar() {
+      try {
+        const raw = localStorage.getItem(KUR_KEY);
+        if (!raw) return { ...VARSAYILAN_KURLAR };
+        const p = JSON.parse(raw);
+        return {
+          ...VARSAYILAN_KURLAR,
+          ...p,
+          TRY: 1
+        };
+      } catch (e) {
+        return { ...VARSAYILAN_KURLAR };
+      }
+    }
+
+    let kurlar = loadKurlar();
+
+    function saveKurlar() {
+      try { localStorage.setItem(KUR_KEY, JSON.stringify(kurlar)); } catch (e) {}
+      kurInputlariniDoldur();
+      goster();
+      vadeKontrol();
+      onizlemeGuncelle();
+    }
+
+    function kurInputlariniDoldur() {
+      ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'].forEach(k => {
+        const el = document.getElementById('kur_' + k);
+        if (el) el.value = Number(kurlar[k] || 0);
+      });
+      const info = document.getElementById('kurBilgi');
+      if (info) {
+        info.innerHTML = `<b>Kur:</b> USD ₺${Number(kurlar.USD).toFixed(2)} · 24A Gr ₺${Number(kurlar.GRAM_ALTIN).toLocaleString('tr-TR')} · Çeyrek ₺${Number(kurlar.CEYREK_ALTIN).toLocaleString('tr-TR')} <span class="small">(${escapeHtml(kurlar.kaynak)} ${escapeHtml(kurlar.guncelleme)})</span>`;
+      }
+    }
+
+    function manuelKurKaydet() {
+      ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'].forEach(k => {
+        const el = document.getElementById('kur_' + k);
+        const val = Number(el && el.value);
+        if (Number.isFinite(val) && val > 0) kurlar[k] = val;
+      });
+      kurlar.kaynak = 'Manuel';
+      kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      saveKurlar();
+      bildirimMesaji('Manuel kurlar kaydedildi.');
+    }
+
+    function bilezik22Hesapla() {
+      const gram24 = Number(document.getElementById('kur_GRAM_ALTIN')?.value || kurlar.GRAM_ALTIN || 0);
+      if (!Number.isFinite(gram24) || gram24 <= 0) {
+        return bildirimMesaji('Önce geçerli bir 24 ayar gram altın kuru girin.');
+      }
+      kurlar.GRAM_ALTIN = gram24;
+      kurlar.BILEZIK_22 = Number((gram24 * 0.916).toFixed(2));
+      kurlar.kaynak = 'Manuel (22A×0.916)';
+      kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      saveKurlar();
+      bildirimMesaji('22 ayar bilezik kuru 24A × 0.916 olarak güncellendi.');
+    }
+
+    function varsayilanKuraDon() {
+      kurlar = { ...VARSAYILAN_KURLAR };
+      saveKurlar();
+      bildirimMesaji('Varsayılan kurlara dönüldü.');
+    }
+
+    async function kurlariGuncelle(bildirimGoster = false) {
+      let guncellendi = false;
+      try {
+        const res = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY');
+        if (res.ok) {
+          const rows = await res.json();
+          const usdRow = Array.isArray(rows) ? rows.find(r => r.quote === 'TRY') : null;
+          const usdTry = usdRow ? Number(usdRow.rate) : Number(rows && rows.rates && rows.rates.TRY);
+          if (Number.isFinite(usdTry) && usdTry > 0) {
+            const eskiUsd = Number(kurlar.USD) || usdTry;
+            const oran = usdTry / eskiUsd;
+            kurlar.USD = Number(usdTry.toFixed(2));
+            if (!String(kurlar.kaynak || '').startsWith('Manuel') && Math.abs(oran - 1) > 0.0001) {
+              kurlar.GRAM_ALTIN = Number((kurlar.GRAM_ALTIN * oran).toFixed(2));
+              kurlar.CEYREK_ALTIN = Number((kurlar.CEYREK_ALTIN * oran).toFixed(2));
+              kurlar.CUMHURIYET_ALTIN = Number((kurlar.CUMHURIYET_ALTIN * oran).toFixed(2));
+              kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
+            }
+            kurlar.kaynak = 'Canlı USD';
+            kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            guncellendi = true;
+          }
+        }
+      } catch (e) {}
+
+      saveKurlar();
+      if (bildirimGoster) {
+        bildirimMesaji(guncellendi ? 'USD kuru güncellendi.' : 'Canlı kur alınamadı; kayıtlı/manuel kurlar kullanılıyor.');
+      }
+    }
+
+    function borcTlKarsiligi(b) {
+      const birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
+      const carpan = Number(kurlar[birim] || 1);
+      return Number(b.tu || 0) * carpan;
+    }
+
+    function borcBirimDegisti() {
+      const birim = document.getElementById('borcBirim').value;
+      const tutarInput = document.getElementById('borcTutar');
+      if (birim === 'TRY') tutarInput.placeholder = 'Tutar ₺';
+      else if (birim === 'GRAM_ALTIN' || birim === 'BILEZIK_22') tutarInput.placeholder = 'Gram miktarı (Örn: 10)';
+      else if (birim === 'USD') tutarInput.placeholder = 'Dolar miktarı (Örn: 500)';
+      else tutarInput.placeholder = 'Adet (Örn: 2)';
+      onizlemeGuncelle();
+    }
+
+    function onizlemeGuncelle() {
+      const birim = document.getElementById('borcBirim').value;
+      const miktar = Number(document.getElementById('borcTutar').value || 0);
+      const tl = miktar > 0 ? miktar * Number(kurlar[birim] || 1) : 0;
+      const el = document.getElementById('borcTahmin');
+      if (el) {
+        el.textContent = 'Tahmini TL karşılığı: ₺' + tl.toLocaleString('tr-TR', { maximumFractionDigits: 0 });
+      }
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hesap');
@@ -154,6 +333,7 @@
         const borclar = Array.isArray(parsed.borclar) ? parsed.borclar.map(x => ({
           id: x.id || genId(),
           t: x.t === 'alacak' ? 'alacak' : 'borcum',
+          birim: BIRIM_ETIKET[x.birim] ? x.birim : 'TRY',
           k: String(x.k || '').trim(),
           tu: Number.isFinite(Number(x.tu)) ? Math.abs(Number(x.tu)) : 0,
           v: /^\d{4}-\d{2}-\d{2}$/.test(x.v || '') ? x.v : '',
@@ -177,9 +357,7 @@
     }
 
     function kaydet() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       goster();
       vadeKontrol();
     }
@@ -193,8 +371,10 @@
           try { sessionStorage.setItem('hesap_logged_in', '1'); } catch (e) {}
           document.getElementById('login').classList.add('hidden');
           document.getElementById('app').classList.remove('hidden');
+          kurInputlariniDoldur();
           goster();
           vadeKontrol();
+          kurlariGuncelle(false);
         } else {
           bildirimMesaji('Hatalı kullanıcı adı veya şifre!');
         }
@@ -219,7 +399,10 @@
       document.getElementById(id).classList.remove('hidden');
       document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
-      if (id === 'liste') listeGoster();
+      if (id === 'liste') {
+        kurInputlariniDoldur();
+        listeGoster();
+      }
     }
 
     function ekle() {
@@ -230,11 +413,7 @@
       if (!a || !Number.isFinite(tu) || tu <= 0) {
         return bildirimMesaji('Geçerli bir açıklama ve pozitif tutar girin.');
       }
-      data.islemler.unshift({
-        id: genId(),
-        t, a, tu, k,
-        tarih: new Date().toLocaleDateString('tr-TR')
-      });
+      data.islemler.unshift({ id: genId(), t, a, tu, k, tarih: new Date().toLocaleDateString('tr-TR') });
       document.getElementById('aciklama').value = '';
       document.getElementById('tutar').value = '';
       kaydet();
@@ -243,20 +422,18 @@
 
     function borcEkle() {
       const t = document.getElementById('borcTur').value;
+      const birim = document.getElementById('borcBirim').value;
       const k = document.getElementById('kisi').value.trim();
       const tu = Number(document.getElementById('borcTutar').value);
       const v = document.getElementById('vade').value;
       if (!k || !Number.isFinite(tu) || tu <= 0) {
-        return bildirimMesaji('Geçerli bir kişi adı ve pozitif tutar girin.');
+        return bildirimMesaji('Geçerli bir kişi adı ve pozitif miktar girin.');
       }
-      data.borclar.unshift({
-        id: genId(),
-        t, k, tu, v,
-        odendi: false
-      });
+      data.borclar.unshift({ id: genId(), t, birim, k, tu, v, odendi: false });
       document.getElementById('kisi').value = '';
       document.getElementById('borcTutar').value = '';
       document.getElementById('vade').value = '';
+      onizlemeGuncelle();
       kaydet();
       bildirimMesaji('Borç kaydedildi.');
     }
@@ -278,6 +455,12 @@
       bildirimMesaji('Kayıt silindi.');
     }
 
+    function formatBorcMiktar(b) {
+      const birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
+      if (birim === 'TRY') return '₺' + Number(b.tu).toLocaleString('tr-TR');
+      return Number(b.tu).toLocaleString('tr-TR') + ' ' + BIRIM_ETIKET[birim];
+    }
+
     function goster() {
       const g = data.islemler.filter(x => x.t === 'gelir').reduce((s, x) => s + x.tu, 0);
       const gd = data.islemler.filter(x => x.t === 'gider').reduce((s, x) => s + x.tu, 0);
@@ -290,6 +473,11 @@
       document.getElementById('gelir').innerText = '₺' + g.toLocaleString('tr-TR');
       document.getElementById('gider').innerText = '₺' + gd.toLocaleString('tr-TR');
 
+      const acikBorcTl = data.borclar.filter(x => !x.odendi && x.t === 'borcum').reduce((s, x) => s + borcTlKarsiligi(x), 0);
+      const acikAlacakTl = data.borclar.filter(x => !x.odendi && x.t === 'alacak').reduce((s, x) => s + borcTlKarsiligi(x), 0);
+      document.getElementById('acikBorcTl').innerText = '₺' + Math.round(acikBorcTl).toLocaleString('tr-TR');
+      document.getElementById('acikAlacakTl').innerText = '₺' + Math.round(acikAlacakTl).toLocaleString('tr-TR');
+
       document.getElementById('islemler').innerHTML = data.islemler.slice(0, 10).map(x => `
         <div class="item">
           <span>${escapeHtml(x.a)}<br><small class="small">${escapeHtml(x.k)} - ${escapeHtml(x.tarih)}</small></span>
@@ -297,18 +485,22 @@
         </div>
       `).join('') || '<p class="small">Henüz işlem yok.</p>';
 
-      document.getElementById('borclar').innerHTML = data.borclar.map(x => `
-        <div class="item">
-          <span class="${x.odendi ? 'muted' : ''}">
-            ${escapeHtml(x.k)} ${x.odendi ? '<span class="badge">Ödendi</span>' : ''}
-            <br><small class="small">${x.t === 'borcum' ? 'Ödeyeceğim' : 'Alacağım'} - Vade: ${formatDateTr(x.v)}</small>
-          </span>
-          <div class="actions">
-            <b class="${x.t === 'borcum' ? 'red' : 'green'}">₺${x.tu.toLocaleString('tr-TR')}</b>
-            <button type="button" class="mini btn2" onclick="borcDurumDegistir('${x.id}')">${x.odendi ? 'Geri Al' : 'Ödendi'}</button>
+      document.getElementById('borclar').innerHTML = data.borclar.map(x => {
+        const tl = borcTlKarsiligi(x);
+        const tlNot = x.birim !== 'TRY' ? ` · ≈ ₺${Math.round(tl).toLocaleString('tr-TR')}` : '';
+        return `
+          <div class="item">
+            <span class="${x.odendi ? 'muted' : ''}">
+              ${escapeHtml(x.k)} ${x.odendi ? '<span class="badge">Ödendi</span>' : ''}
+              <br><small class="small">${x.t === 'borcum' ? 'Ödeyeceğim' : 'Alacağım'} - Vade: ${formatDateTr(x.v)}${tlNot}</small>
+            </span>
+            <div class="actions">
+              <b class="${x.t === 'borcum' ? 'red' : 'green'}">${formatBorcMiktar(x)}</b>
+              <button type="button" class="mini btn2" onclick="borcDurumDegistir('${x.id}')">${x.odendi ? 'Geri Al' : 'Ödendi'}</button>
+            </div>
           </div>
-        </div>
-      `).join('') || '<p class="small">Borç yok.</p>';
+        `;
+      }).join('') || '<p class="small">Borç yok.</p>';
     }
 
     function listeGoster() {
@@ -324,9 +516,8 @@
 
       const borcHtml = data.borclar.map(x => `
         <div class="item">
-          <span class="${x.odendi ? 'muted' : ''}">${escapeHtml(x.k)} <small class="small">(${formatDateTr(x.v)})</small></span>
+          <span class="${x.odendi ? 'muted' : ''}">${escapeHtml(x.k)} <small class="small">(${formatBorcMiktar(x)} · ≈ ₺${Math.round(borcTlKarsiligi(x)).toLocaleString('tr-TR')})</small></span>
           <div class="actions">
-            <b>₺${x.tu.toLocaleString('tr-TR')}</b>
             <button type="button" class="mini btn2" onclick="borcDurumDegistir('${x.id}')">${x.odendi ? 'Geri Al' : 'Ödendi'}</button>
             <button type="button" class="mini btnRed" onclick="sil('${x.id}','borclar')">Sil</button>
           </div>
@@ -337,7 +528,7 @@
     }
 
     async function yedekKopyala() {
-      const txt = JSON.stringify(data, null, 2);
+      const txt = JSON.stringify({ ...data, kurlar }, null, 2);
       try {
         await navigator.clipboard.writeText(txt);
         bildirimMesaji('JSON yedeği panoya kopyalandı.');
@@ -347,10 +538,11 @@
     }
 
     function csvIndir() {
-      const rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Kategori/Vade', 'Tutar', 'Tarih/Durum']];
-      data.islemler.forEach(x => rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tarih]));
-      data.borclar.forEach(x => rows.push(['BORC', x.t, x.k, x.v || '-', x.tu, x.odendi ? 'Odendi' : 'Acik']));
-      const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
+      const rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Birim/Kategori', 'Miktar', 'TL_Karsiligi', 'Vade/Tarih', 'Durum']];
+      data.islemler.forEach(x => rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tu, x.tarih, 'Tamamlandi']));
+      data.borclar.forEach(x => rows.push(['BORC', x.t, x.k, x.birim, x.tu, Math.round(borcTlKarsiligi(x)), x.v || '-', x.odendi ? 'Odendi' : 'Acik']));
+      const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('
+');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -372,7 +564,12 @@
             return bildirimMesaji('Geçersiz yedek formatı.');
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          if (parsed.kurlar && typeof parsed.kurlar === 'object') {
+            kurlar = { ...VARSAYILAN_KURLAR, ...parsed.kurlar, TRY: 1 };
+            localStorage.setItem(KUR_KEY, JSON.stringify(kurlar));
+          }
           data = loadData();
+          kurInputlariniDoldur();
           kaydet();
           listeGoster();
           bildirimMesaji('Yedek geri yüklendi.');
@@ -399,10 +596,11 @@
         const vade = parseLocalDate(x.v);
         if (!vade) return;
         const fark = Math.round((vade - bugun) / 86400000);
+        const tlNot = x.birim !== 'TRY' ? ` (≈ ₺${Math.round(borcTlKarsiligi(x)).toLocaleString('tr-TR')})` : '';
         if (fark >= 0 && fark <= 3) {
-          uyari.push('⚠️ ' + escapeHtml(x.k) + ' - ₺' + x.tu.toLocaleString('tr-TR') + ' - ' + (fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'));
+          uyari.push('⚠️ ' + escapeHtml(x.k) + ' - ' + formatBorcMiktar(x) + tlNot + ' - ' + (fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'));
         } else if (fark < 0) {
-          uyari.push('🚨 ' + escapeHtml(x.k) + ' - ₺' + x.tu.toLocaleString('tr-TR') + ' - VADESİ ' + Math.abs(fark) + ' GÜN GEÇTİ!');
+          uyari.push('🚨 ' + escapeHtml(x.k) + ' - ' + formatBorcMiktar(x) + tlNot + ' - VADESİ ' + Math.abs(fark) + ' GÜN GEÇTİ!');
         }
       });
 
@@ -419,8 +617,10 @@
         if (sessionStorage.getItem('hesap_logged_in') === '1') {
           document.getElementById('login').classList.add('hidden');
           document.getElementById('app').classList.remove('hidden');
+          kurInputlariniDoldur();
           goster();
           vadeKontrol();
+          kurlariGuncelle(false);
         }
       } catch (e) {}
     })();
