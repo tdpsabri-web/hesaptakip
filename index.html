@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HesapTakip</title>
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:#f1f5f9;color:#0f172a}
+    header{background:#0f2a44;color:#fff;padding:16px;text-align:center;font-weight:800;font-size:20px}
+    .card{background:#fff;margin:12px;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+    input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff}
+    button{width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:16px;margin-top:8px;cursor:pointer}
+    button:hover{opacity:.95}
+    .btn2{background:#0f2a44}.btnRed{background:#dc2626}.btnGray{background:#64748b}.btnAmber{background:#d97706}
+    .row{display:flex;gap:10px}.row>div{flex:1;background:#f8fafc;border-radius:12px;padding:12px;text-align:center}
+    .big{font-size:22px;font-weight:800}.green{color:#16a34a}.red{color:#dc2626}.muted{color:#64748b;text-decoration:line-through}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e2e8f0}
+    .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .mini{width:auto;padding:5px 9px;font-size:13px;margin-top:0;border-radius:8px}
+    .tabs{display:flex;gap:8px}.tabs button{background:#e2e8f0;color:#0f172a;margin-top:0}.tabs button.active{background:#0f2a44;color:#fff}
+    .hidden{display:none}.small{font-size:13px;color:#64748b}
+    .uyari{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;border-radius:12px;padding:12px;margin:12px;font-weight:700}
+    .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f2a44;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+    .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534;margin-left:6px}
+  </style>
+</head>
+<body>
+  <header>💰 HesapTakip</header>
+
+  <div id="login" class="card">
+    <h2>Giriş Yap</h2>
+    <input id="u" placeholder="Kullanıcı Adı" autocomplete="username">
+    <input id="p" type="password" placeholder="Şifre" autocomplete="current-password">
+    <button type="button" onclick="giris()">Giriş Yap</button>
+    <p class="small" id="loginInfo">İlk girişte varsayılan kimlik oluşturulur: admin / 1234 (Giriş sonrası değiştirebilirsiniz.)</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div id="vadeKutusu"></div>
+
+    <div class="card">
+      <div class="small">Toplam Bakiye</div>
+      <div class="big" id="bakiye">₺0</div>
+      <div class="row" style="margin-top:10px">
+        <div><div class="small">Gelir</div><div class="big green" id="gelir">₺0</div></div>
+        <div><div class="small">Gider</div><div class="big red" id="gider">₺0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="active" onclick="sekme('islem',this)">İşlem Ekle</button>
+        <button type="button" onclick="sekme('borc',this)">Borç Ekle</button>
+        <button type="button" onclick="sekme('liste',this)">Listeler</button>
+      </div>
+
+      <div id="islem">
+        <select id="tur">
+          <option value="gelir">Gelir</option>
+          <option value="gider">Gider</option>
+        </select>
+        <input id="aciklama" placeholder="Açıklama - Örn: Maaş, Market">
+        <input id="tutar" type="number" min="0.01" step="0.01" placeholder="Tutar ₺">
+        <select id="kat">
+          <option>Genel</option><option>Maaş</option><option>Market</option><option>Kira</option>
+          <option>Yakıt</option><option>Yemek</option><option>İş</option><option>Diğer</option>
+        </select>
+        <button type="button" onclick="ekle()">Kaydet</button>
+      </div>
+
+      <div id="borc" class="hidden">
+        <select id="borcTur">
+          <option value="borcum">Benim Borcum (Ödeyeceğim)</option>
+          <option value="alacak">Alacağım Var</option>
+        </select>
+        <input id="kisi" placeholder="Kişi Adı">
+        <input id="borcTutar" type="number" min="0.01" step="0.01" placeholder="Tutar ₺">
+        <input id="vade" type="date">
+        <button type="button" class="btn2" onclick="borcEkle()">Borcu Kaydet</button>
+      </div>
+
+      <div id="liste" class="hidden">
+        <div id="listeIcerik"></div>
+        <button type="button" class="btnGray" onclick="yedekKopyala()">JSON Yedeğini Kopyala</button>
+        <button type="button" class="btn2" onclick="csvIndir()">CSV / Excel İndir</button>
+        <input type="file" id="yedekDosya" accept=".json,application/json" class="hidden" onchange="yedekYukle(event)">
+        <button type="button" class="btnGray" onclick="document.getElementById('yedekDosya').click()">Yedekten Geri Yükle</button>
+        <button type="button" class="btnAmber" onclick="sifreDegistir()">Şifre Değiştir</button>
+        <button type="button" class="btnRed" onclick="cikis()">Çıkış Yap</button>
+      </div>
+    </div>
+
+    <div class="card"><h3>Son İşlemler</h3><div id="islemler"></div></div>
+    <div class="card"><h3>Borçlarım</h3><div id="borclar"></div></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'hesap_v2';
+    const AUTH_KEY = 'hesap_auth_v1';
+    const DEFAULT_DATA = { islemler: [], borclar: [] };
+
+    let toastTimer = null;
+    function bildirimMesaji(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseLocalDate(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateTr(isoStr) {
+      const d = parseLocalDate(isoStr);
+      return d ? d.toLocaleDateString('tr-TR') : '-';
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hesap');
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        const islemler = Array.isArray(parsed.islemler) ? parsed.islemler.map(x => ({
+          id: x.id || crypto.randomUUID(),
+          t: x.t === 'gelir' ? 'gelir' : 'gider',
+          a: String(x.a || '').trim(),
+          tu: Number.isFinite(Number(x.tu)) ? Math.abs(Number(x.tu)) : 0,
+          k: String(x.k || 'Genel'),
+          tarih: String(x.tarih || new Date().toLocaleDateString('tr-TR'))
+        })).filter(x => x.a && x.tu > 0) : [];
+
+        const borclar = Array.isArray(parsed.borclar) ? parsed.borclar.map(x => ({
+          id: x.id || crypto.randomUUID(),
+          t: x.t === 'alacak' ? 'alacak' : 'borcum',
+          k: String(x.k || '').trim(),
+          tu: Number.isFinite(Number(x.tu)) ? Math.abs(Number(x.tu)) : 0,
+          v: /^\d{4}-\d{2}-\d{2}$/.test(x.v || '') ? x.v : '',
+          odendi: Boolean(x.odendi)
+        })).filter(x => x.k && x.tu > 0) : [];
+
+        return { islemler, borclar };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let data = loadData();
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensureAuth() {
+      let auth = null;
+      try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch {}
+      if (!auth || !auth.user || !auth.hash) {
+        auth = { user: 'admin', hash: await sha256('1234'), isDefault: true };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+      }
+      return auth;
+    }
+
+    function kaydet() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      goster();
+      vadeKontrol();
+    }
+
+    async function giris() {
+      const u = document.getElementById('u').value.trim();
+      const p = document.getElementById('p').value;
+      const auth = await ensureAuth();
+      const hash = await sha256(p);
+      if (u === auth.user && hash === auth.hash) {
+        sessionStorage.setItem('hesap_logged_in', '1');
+        document.getElementById('login').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        goster();
+        vadeKontrol();
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+      } else {
+        bildirimMesaji('Hatalı kullanıcı adı veya şifre!');
+      }
+    }
+
+    async function sifreDegistir() {
+      const yeni = prompt('Yeni şifrenizi girin (en az 4 karakter):');
+      if (!yeni || yeni.trim().length < 4) {
+        return bildirimMesaji('Şifre en az 4 karakter olmalı.');
+      }
+      const auth = await ensureAuth();
+      auth.hash = await sha256(yeni.trim());
+      auth.isDefault = false;
+      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+      bildirimMesaji('Şifre güncellendi.');
+    }
+
+    function sekme(id, el) {
+      ['islem', 'borc', 'liste'].forEach(x => document.getElementById(x).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      if (id === 'liste') listeGoster();
+    }
+
+    function ekle() {
+      const t = document.getElementById('tur').value;
+      const a = document.getElementById('aciklama').value.trim();
+      const tu = Number(document.getElementById('tutar').value);
+      const k = document.getElementById('kat').value;
+      if (!a || !Number.isFinite(tu) || tu <= 0) {
+        return bildirimMesaji('Geçerli bir açıklama ve pozitif tutar girin.');
+      }
+      data.islemler.unshift({
+        id: crypto.randomUUID(),
+        t, a, tu, k,
+        tarih: new Date().toLocaleDateString('tr-TR')
+      });
+      document.getElementById('aciklama').value = '';
+      document.getElementById('tutar').value = '';
+      kaydet();
+      bildirimMesaji('İşlem kaydedildi.');
+    }
+
+    function borcEkle() {
+      const t = document.getElementById('borcTur').value;
+      const k = document.getElementById('kisi').value.trim();
+      const tu = Number(document.getElementById('borcTutar').value);
+      const v = document.getElementById('vade').value;
+      if (!k || !Number.isFinite(tu) || tu <= 0) {
+        return bildirimMesaji('Geçerli bir kişi adı ve pozitif tutar girin.');
+      }
+      data.borclar.unshift({
+        id: crypto.randomUUID(),
+        t, k, tu, v,
+        odendi: false
+      });
+      document.getElementById('kisi').value = '';
+      document.getElementById('borcTutar').value = '';
+      document.getElementById('vade').value = '';
+      kaydet();
+      bildirimMesaji('Borç kaydedildi.');
+    }
+
+    function borcDurumDegistir(id) {
+      const item = data.borclar.find(x => x.id === id);
+      if (!item) return;
+      item.odendi = !item.odendi;
+      kaydet();
+      if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
+      bildirimMesaji(item.odendi ? 'Ödendi olarak işaretlendi.' : 'Açık borç olarak güncellendi.');
+    }
+
+    function sil(id, tur) {
+      if (!confirm('Bu kayıt silinsin mi?')) return;
+      data[tur] = data[tur].filter(x => x.id !== id);
+      kaydet();
+      if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
+      bildirimMesaji('Kayıt silindi.');
+    }
+
+    function goster() {
+      const g = data.islemler.filter(x => x.t === 'gelir').reduce((s, x) => s + x.tu, 0);
+      const gd = data.islemler.filter(x => x.t === 'gider').reduce((s, x) => s + x.tu, 0);
+      const bakiye = g - gd;
+
+      const bakiyeEl = document.getElementById('bakiye');
+      bakiyeEl.innerText = (bakiye < 0 ? '-₺' : '₺') + Math.abs(bakiye).toLocaleString('tr-TR');
+      bakiyeEl.className = 'big ' + (bakiye >= 0 ? 'green' : 'red');
+
+      document.getElementById('gelir').innerText = '₺' + g.toLocaleString('tr-TR');
+      document.getElementById('gider').innerText = '₺' + gd.toLocaleString('tr-TR');
+
+      document.getElementById('islemler').innerHTML = data.islemler.slice(0, 10).map(x => `
+        <div class="item">
+          <span>${escapeHtml(x.a)}<br><small class="small">${escapeHtml(x.k)} - ${escapeHtml(x.tarih)}</small></span>
+          <b class="${x.t === 'gelir' ? 'green' : 'red'}">${x.t === 'gelir' ? '+' : '-'}₺${x.tu.toLocaleString('tr-TR')}</b>
+        </div>
+      `).join('') || '<p class="small">Henüz işlem yok.</p>';
+
+      document.getElementById('borclar').innerHTML = data.borclar.map(x => `
+        <div class="item">
+          <span class="${x.odendi ? 'muted' : ''}">
+            ${escapeHtml(x.k)} ${x.odendi ? '<span class="badge">Ödendi</span>' : ''}
+            <br><small class="small">${x.t === 'borcum' ? 'Ödeyeceğim' : 'Alacağım'} - Vade: ${formatDateTr(x.v)}</small>
+          </span>
+          <div class="actions">
+            <b class="${x.t === 'borcum' ? 'red' : 'green'}">₺${x.tu.toLocaleString('tr-TR')}</b>
+            <button type="button" class="mini btn2" onclick="borcDurumDegistir('${x.id}')">${x.odendi ? 'Geri Al' : 'Ödendi'}</button>
+          </div>
+        </div>
+      `).join('') || '<p class="small">Borç yok.</p>';
+    }
+
+    function listeGoster() {
+      const islemHtml = data.islemler.map(x => `
+        <div class="item">
+          <span>${escapeHtml(x.a)} <small class="small">(${escapeHtml(x.tarih)})</small></span>
+          <div class="actions">
+            <b class="${x.t === 'gelir' ? 'green' : 'red'}">${x.t === 'gelir' ? '+' : '-'}₺${x.tu.toLocaleString('tr-TR')}</b>
+            <button type="button" class="mini btnRed" onclick="sil('${x.id}','islemler')">Sil</button>
+          </div>
+        </div>
+      `).join('') || '<p class="small">İşlem kaydı yok.</p>';
+
+      const borcHtml = data.borclar.map(x => `
+        <div class="item">
+          <span class="${x.odendi ? 'muted' : ''}">${escapeHtml(x.k)} <small class="small">(${formatDateTr(x.v)})</small></span>
+          <div class="actions">
+            <b>₺${x.tu.toLocaleString('tr-TR')}</b>
+            <button type="button" class="mini btn2" onclick="borcDurumDegistir('${x.id}')">${x.odendi ? 'Geri Al' : 'Ödendi'}</button>
+            <button type="button" class="mini btnRed" onclick="sil('${x.id}','borclar')">Sil</button>
+          </div>
+        </div>
+      `).join('') || '<p class="small">Borç kaydı yok.</p>';
+
+      document.getElementById('listeIcerik').innerHTML = `<h4>Tüm İşlemler</h4>${islemHtml}<h4>Tüm Borçlar</h4>${borcHtml}`;
+    }
+
+    async function yedekKopyala() {
+      const txt = JSON.stringify(data, null, 2);
+      try {
+        await navigator.clipboard.writeText(txt);
+        bildirimMesaji('JSON yedeği panoya kopyalandı.');
+      } catch {
+        prompt('Yedeği kopyalayın:', txt);
+      }
+    }
+
+    function csvIndir() {
+      const rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Kategori/Vade', 'Tutar', 'Tarih/Durum']];
+      data.islemler.forEach(x => rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tarih]));
+      data.borclar.forEach(x => rows.push(['BORC', x.t, x.k, x.v || '-', x.tu, x.odendi ? 'Odendi' : 'Acik']));
+      const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hesaptakip-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      bildirimMesaji('CSV dosyası indirildi.');
+    }
+
+    function yedekYukle(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(parsed.islemler) || !Array.isArray(parsed.borclar)) {
+            return bildirimMesaji('Geçersiz yedek formatı.');
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          data = loadData();
+          kaydet();
+          listeGoster();
+          bildirimMesaji('Yedek geri yüklendi.');
+        } catch {
+          bildirimMesaji('JSON dosyası okunamadı.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function cikis() {
+      sessionStorage.removeItem('hesap_logged_in');
+      location.reload();
+    }
+
+    function vadeKontrol() {
+      const bugun = new Date();
+      bugun.setHours(0, 0, 0, 0);
+      const uyari = [];
+
+      data.borclar.forEach(x => {
+        if (x.odendi || !x.v) return;
+        const vade = parseLocalDate(x.v);
+        if (!vade) return;
+        const fark = Math.round((vade - bugun) / 86400000);
+        if (fark >= 0 && fark <= 3) {
+          uyari.push(`⚠️ ${escapeHtml(x.k)} - ₺${x.tu.toLocaleString('tr-TR')} - ${fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'}`);
+        } else if (fark < 0) {
+          uyari.push(`🚨 ${escapeHtml(x.k)} - ₺${x.tu.toLocaleString('tr-TR')} - VADESİ ${Math.abs(fark)} GÜN GEÇTİ!`);
+        }
+      });
+
+      const kutu = document.getElementById('vadeKutusu');
+      if (uyari.length > 0) {
+        kutu.innerHTML = `<div class="uyari">${uyari.join('<br>')}</div>`;
+        if ('Notification' in window && Notification.permission === 'granted' && sessionStorage.getItem('hesap_notified') !== '1') {
+          sessionStorage.setItem('hesap_notified', '1');
+          new Notification('HesapTakip - Vade Uyarısı', { body: uyari.map(s => s.replace(/<[^>]+>/g, '')).join('
+') });
+        }
+      } else {
+        kutu.innerHTML = '';
+      }
+    }
+
+    (async function init() {
+      await ensureAuth();
+      if (sessionStorage.getItem('hesap_logged_in') === '1') {
+        document.getElementById('login').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        goster();
+        vadeKontrol();
+      }
+    })();
+  </script>
+</body>
+</html>
