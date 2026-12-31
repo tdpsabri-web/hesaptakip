@@ -30,10 +30,10 @@
 
   <div id="login" class="card">
     <h2>Giriş Yap</h2>
-    <input id="u" placeholder="Kullanıcı Adı" autocomplete="username">
+    <input id="u" placeholder="Kullanıcı Adı" autocapitalize="none" autocorrect="off" autocomplete="username">
     <input id="p" type="password" placeholder="Şifre" autocomplete="current-password">
     <button type="button" onclick="giris()">Giriş Yap</button>
-    <p class="small" id="loginInfo">İlk girişte varsayılan kimlik oluşturulur: admin / 1234 (Giriş sonrası değiştirebilirsiniz.)</p>
+    <p class="small">İlk giriş: <b>admin</b> / <b>1234</b> (Giriş sonrası Listeler içinden değiştirebilirsiniz.)</p>
   </div>
 
   <div id="app" class="hidden">
@@ -99,7 +99,7 @@
 
   <script>
     const STORAGE_KEY = 'hesap_v2';
-    const AUTH_KEY = 'hesap_auth_v1';
+    const AUTH_KEY = 'hesap_auth_v2';
     const DEFAULT_DATA = { islemler: [], borclar: [] };
 
     let toastTimer = null;
@@ -131,13 +131,19 @@
       return d ? d.toLocaleDateString('tr-TR') : '-';
     }
 
+    function genId() {
+      return (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : ('id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hesap');
-        if (!raw) return structuredClone(DEFAULT_DATA);
+        if (!raw) return { islemler: [], borclar: [] };
         const parsed = JSON.parse(raw);
         const islemler = Array.isArray(parsed.islemler) ? parsed.islemler.map(x => ({
-          id: x.id || crypto.randomUUID(),
+          id: x.id || genId(),
           t: x.t === 'gelir' ? 'gelir' : 'gider',
           a: String(x.a || '').trim(),
           tu: Number.isFinite(Number(x.tu)) ? Math.abs(Number(x.tu)) : 0,
@@ -146,7 +152,7 @@
         })).filter(x => x.a && x.tu > 0) : [];
 
         const borclar = Array.isArray(parsed.borclar) ? parsed.borclar.map(x => ({
-          id: x.id || crypto.randomUUID(),
+          id: x.id || genId(),
           t: x.t === 'alacak' ? 'alacak' : 'borcum',
           k: String(x.k || '').trim(),
           tu: Number.isFinite(Number(x.tu)) ? Math.abs(Number(x.tu)) : 0,
@@ -155,61 +161,55 @@
         })).filter(x => x.k && x.tu > 0) : [];
 
         return { islemler, borclar };
-      } catch {
-        return structuredClone(DEFAULT_DATA);
+      } catch (e) {
+        return { islemler: [], borclar: [] };
       }
     }
 
     let data = loadData();
 
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function ensureAuth() {
-      let auth = null;
-      try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch {}
-      if (!auth || !auth.user || !auth.hash) {
-        auth = { user: 'admin', hash: await sha256('1234'), isDefault: true };
-        localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-      }
-      return auth;
+    function getAuth() {
+      try {
+        const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+        if (auth && auth.user && auth.pass) return auth;
+      } catch (e) {}
+      return { user: 'admin', pass: '1234' };
     }
 
     function kaydet() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
       goster();
       vadeKontrol();
     }
 
-    async function giris() {
-      const u = document.getElementById('u').value.trim();
-      const p = document.getElementById('p').value;
-      const auth = await ensureAuth();
-      const hash = await sha256(p);
-      if (u === auth.user && hash === auth.hash) {
-        sessionStorage.setItem('hesap_logged_in', '1');
-        document.getElementById('login').classList.add('hidden');
-        document.getElementById('app').classList.remove('hidden');
-        goster();
-        vadeKontrol();
-        if ('Notification' in window && Notification.permission === 'default') {
-          Notification.requestPermission().catch(() => {});
+    function giris() {
+      try {
+        const u = document.getElementById('u').value.trim().toLowerCase();
+        const p = document.getElementById('p').value.trim();
+        const auth = getAuth();
+        if (u === auth.user.toLowerCase() && p === auth.pass) {
+          try { sessionStorage.setItem('hesap_logged_in', '1'); } catch (e) {}
+          document.getElementById('login').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          goster();
+          vadeKontrol();
+        } else {
+          bildirimMesaji('Hatalı kullanıcı adı veya şifre!');
         }
-      } else {
-        bildirimMesaji('Hatalı kullanıcı adı veya şifre!');
+      } catch (e) {
+        alert('Giriş hatası: ' + e.message);
       }
     }
 
-    async function sifreDegistir() {
+    function sifreDegistir() {
       const yeni = prompt('Yeni şifrenizi girin (en az 4 karakter):');
       if (!yeni || yeni.trim().length < 4) {
         return bildirimMesaji('Şifre en az 4 karakter olmalı.');
       }
-      const auth = await ensureAuth();
-      auth.hash = await sha256(yeni.trim());
-      auth.isDefault = false;
+      const auth = getAuth();
+      auth.pass = yeni.trim();
       localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
       bildirimMesaji('Şifre güncellendi.');
     }
@@ -231,7 +231,7 @@
         return bildirimMesaji('Geçerli bir açıklama ve pozitif tutar girin.');
       }
       data.islemler.unshift({
-        id: crypto.randomUUID(),
+        id: genId(),
         t, a, tu, k,
         tarih: new Date().toLocaleDateString('tr-TR')
       });
@@ -250,7 +250,7 @@
         return bildirimMesaji('Geçerli bir kişi adı ve pozitif tutar girin.');
       }
       data.borclar.unshift({
-        id: crypto.randomUUID(),
+        id: genId(),
         t, k, tu, v,
         odendi: false
       });
@@ -341,7 +341,7 @@
       try {
         await navigator.clipboard.writeText(txt);
         bildirimMesaji('JSON yedeği panoya kopyalandı.');
-      } catch {
+      } catch (e) {
         prompt('Yedeği kopyalayın:', txt);
       }
     }
@@ -350,20 +350,19 @@
       const rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Kategori/Vade', 'Tutar', 'Tarih/Durum']];
       data.islemler.forEach(x => rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tarih]));
       data.borclar.forEach(x => rows.push(['BORC', x.t, x.k, x.v || '-', x.tu, x.odendi ? 'Odendi' : 'Acik']));
-      const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('
-');
+      const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `hesaptakip-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = 'hesaptakip-' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
       URL.revokeObjectURL(url);
       bildirimMesaji('CSV dosyası indirildi.');
     }
 
     function yedekYukle(event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
@@ -377,7 +376,7 @@
           kaydet();
           listeGoster();
           bildirimMesaji('Yedek geri yüklendi.');
-        } catch {
+        } catch (e) {
           bildirimMesaji('JSON dosyası okunamadı.');
         }
       };
@@ -386,7 +385,7 @@
     }
 
     function cikis() {
-      sessionStorage.removeItem('hesap_logged_in');
+      try { sessionStorage.removeItem('hesap_logged_in'); } catch (e) {}
       location.reload();
     }
 
@@ -401,33 +400,29 @@
         if (!vade) return;
         const fark = Math.round((vade - bugun) / 86400000);
         if (fark >= 0 && fark <= 3) {
-          uyari.push(`⚠️ ${escapeHtml(x.k)} - ₺${x.tu.toLocaleString('tr-TR')} - ${fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'}`);
+          uyari.push('⚠️ ' + escapeHtml(x.k) + ' - ₺' + x.tu.toLocaleString('tr-TR') + ' - ' + (fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'));
         } else if (fark < 0) {
-          uyari.push(`🚨 ${escapeHtml(x.k)} - ₺${x.tu.toLocaleString('tr-TR')} - VADESİ ${Math.abs(fark)} GÜN GEÇTİ!`);
+          uyari.push('🚨 ' + escapeHtml(x.k) + ' - ₺' + x.tu.toLocaleString('tr-TR') + ' - VADESİ ' + Math.abs(fark) + ' GÜN GEÇTİ!');
         }
       });
 
       const kutu = document.getElementById('vadeKutusu');
       if (uyari.length > 0) {
-        kutu.innerHTML = `<div class="uyari">${uyari.join('<br>')}</div>`;
-        if ('Notification' in window && Notification.permission === 'granted' && sessionStorage.getItem('hesap_notified') !== '1') {
-          sessionStorage.setItem('hesap_notified', '1');
-          new Notification('HesapTakip - Vade Uyarısı', { body: uyari.map(s => s.replace(/<[^>]+>/g, '')).join('
-') });
-        }
+        kutu.innerHTML = '<div class="uyari">' + uyari.join('<br>') + '</div>';
       } else {
         kutu.innerHTML = '';
       }
     }
 
-    (async function init() {
-      await ensureAuth();
-      if (sessionStorage.getItem('hesap_logged_in') === '1') {
-        document.getElementById('login').classList.add('hidden');
-        document.getElementById('app').classList.remove('hidden');
-        goster();
-        vadeKontrol();
-      }
+    (function init() {
+      try {
+        if (sessionStorage.getItem('hesap_logged_in') === '1') {
+          document.getElementById('login').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          goster();
+          vadeKontrol();
+        }
+      } catch (e) {}
     })();
   </script>
 </body>
