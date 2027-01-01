@@ -109,14 +109,17 @@
       <div id="liste" class="hidden">
         <div class="card" style="margin:0 0 12px;box-shadow:none;border:1px solid #e2e8f0">
           <h4 style="margin:0 0 6px">Kur Ayarları (TL Karşılığı)</h4>
-          <div class="small">Otomatik USD kuru çekilir; 24 ayar gram altın, bilezik, Cumhuriyet ve çeyrek kurlarını buradan elle güncelleyebilirsiniz.</div>
+          <div class="small">USD ve ons altın otomatik çekilir; 24 ayar gram, 22 ayar bilezik, çeyrek ve Cumhuriyet kurları otomatik türetilir veya buradan elle ezilebilir.</div>
           <div class="kurGrid">
             <div><label for="kur_USD">Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_ONS_ALTIN">Ons Altın (XAU/USD)</label><input id="kur_ONS_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_GRAM_ALTIN">24 Ayar Gram Altın (₺)</label><input id="kur_GRAM_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_CEYREK_ALTIN">Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_CUMHURIYET_ALTIN">Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_BILEZIK_22">22 Ayar Bilezik (gr ₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_MAKAS">Kuyumcu Makası (%)</label><input id="kur_MAKAS" type="number" step="0.1" inputmode="decimal"></div>
           </div>
+          <button type="button" class="btn2" id="btnOtoTuret">Otomatik Kurları Yeniden Türet (USD + Ons)</button>
           <button type="button" class="btn2" id="btnBilezik22">24 Ayar × 0.916 ile Bileziği Güncelle</button>
           <button type="button" class="btnGray" id="btnVarsayilanKur">Varsayılan Kurlara Dön</button>
         </div>
@@ -165,8 +168,9 @@
 
       var STORAGE_KEY = 'hesap_v2';
       var AUTH_KEY = 'hesap_auth_v2';
-      var KUR_KEY = 'hesap_kurlar_v1';
+      var KUR_KEY = 'hesap_kurlar_v2';
       var SESSION_KEY = 'hesap_logged_in';
+      var ONS_GRAM = 31.1034768;
 
       var BIRIM_ETIKET = {
         TRY: '₺',
@@ -180,10 +184,13 @@
       var VARSAYILAN_KURLAR = {
         TRY: 1,
         USD: 51.84,
+        ONS_ALTIN: 3580.00,
+        MAKAS: 3.0,
         GRAM_ALTIN: 5967.74,
         CEYREK_ALTIN: 9757.25,
         CUMHURIYET_ALTIN: 39850.00,
         BILEZIK_22: 5466.45,
+        mod: 'oto',
         kaynak: 'Varsayılan',
         guncelleme: '-'
       };
@@ -244,7 +251,7 @@
 
       function loadKurlar() {
         try {
-          var raw = storageGet(KUR_KEY);
+          var raw = storageGet(KUR_KEY) || storageGet('hesap_kurlar_v1');
           if (!raw) return Object.assign({}, VARSAYILAN_KURLAR);
           var p = JSON.parse(raw);
           return Object.assign({}, VARSAYILAN_KURLAR, p || {}, { TRY: 1 });
@@ -256,6 +263,18 @@
       var kurlar = loadKurlar();
       var borcFiltre = 'hepsi';
 
+      function altinKurlariniTuret() {
+        var usd = Number(kurlar.USD) || VARSAYILAN_KURLAR.USD;
+        var ons = Number(kurlar.ONS_ALTIN) || VARSAYILAN_KURLAR.ONS_ALTIN;
+        var makasOran = 1 + (Number(kurlar.MAKAS) || 0) / 100;
+        var gram24 = (ons / ONS_GRAM) * usd;
+        kurlar.GRAM_ALTIN = Number((gram24 * makasOran).toFixed(2));
+        kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
+        // Standart fiziksel altın karşılıkları (çeyrek ~1.75g 22k, Cumhuriyet ~7.216g 22k)
+        kurlar.CEYREK_ALTIN = Number((kurlar.BILEZIK_22 * 1.75).toFixed(2));
+        kurlar.CUMHURIYET_ALTIN = Number((kurlar.BILEZIK_22 * 7.216).toFixed(2));
+      }
+
       function saveKurlar() {
         storageSet(KUR_KEY, JSON.stringify(kurlar));
         kurInputlariDoldur();
@@ -265,7 +284,7 @@
       }
 
       function kurInputlariniDoldur() {
-        var keys = ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'];
+        var keys = ['USD', 'ONS_ALTIN', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22', 'MAKAS'];
         for (var i = 0; i < keys.length; i++) {
           var k = keys[i];
           var el = document.getElementById('kur_' + k);
@@ -274,6 +293,7 @@
         var info = document.getElementById('kurBilgi');
         if (info) {
           info.innerHTML = '<b>Kur:</b> USD ₺' + Number(kurlar.USD).toFixed(2) +
+            ' · Ons $' + Number(kurlar.ONS_ALTIN).toLocaleString('tr-TR') +
             ' · 24A Gr ₺' + Number(kurlar.GRAM_ALTIN).toLocaleString('tr-TR') +
             ' · Çeyrek ₺' + Number(kurlar.CEYREK_ALTIN).toLocaleString('tr-TR') +
             ' <span class="small">(' + esc(kurlar.kaynak) + ' ' + esc(kurlar.guncelleme) + ')</span>';
@@ -281,17 +301,47 @@
       }
 
       function manuelKurKaydet() {
-        var keys = ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'];
-        for (var i = 0; i < keys.length; i++) {
-          var k = keys[i];
-          var el = document.getElementById('kur_' + k);
-          var val = Number(el && el.value);
-          if (isFinite(val) && val > 0) kurlar[k] = val;
+        var prevUsd = Number(kurlar.USD);
+        var prevOns = Number(kurlar.ONS_ALTIN);
+        var prevMakas = Number(kurlar.MAKAS);
+
+        var usd = Number(document.getElementById('kur_USD').value);
+        var ons = Number(document.getElementById('kur_ONS_ALTIN').value);
+        var makas = Number(document.getElementById('kur_MAKAS').value);
+        var gram = Number(document.getElementById('kur_GRAM_ALTIN').value);
+        var ceyrek = Number(document.getElementById('kur_CEYREK_ALTIN').value);
+        var cum = Number(document.getElementById('kur_CUMHURIYET_ALTIN').value);
+        var bil = Number(document.getElementById('kur_BILEZIK_22').value);
+
+        if (isFinite(usd) && usd > 0) kurlar.USD = usd;
+        if (isFinite(ons) && ons > 0) kurlar.ONS_ALTIN = ons;
+        if (isFinite(makas) && makas >= 0) kurlar.MAKAS = makas;
+
+        var driverDegisti = (kurlar.USD !== prevUsd) || (kurlar.ONS_ALTIN !== prevOns) || (kurlar.MAKAS !== prevMakas);
+        if (driverDegisti) {
+          altinKurlariniTuret();
+          kurlar.mod = 'oto';
+          kurlar.kaynak = 'Oto (USD+Ons)';
+        } else {
+          if (isFinite(gram) && gram > 0) kurlar.GRAM_ALTIN = gram;
+          if (isFinite(ceyrek) && ceyrek > 0) kurlar.CEYREK_ALTIN = ceyrek;
+          if (isFinite(cum) && cum > 0) kurlar.CUMHURIYET_ALTIN = cum;
+          if (isFinite(bil) && bil > 0) kurlar.BILEZIK_22 = bil;
+          kurlar.mod = 'manuel';
+          kurlar.kaynak = 'Manuel';
         }
-        kurlar.kaynak = 'Manuel';
         kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         saveKurlar();
-        toast('Manuel kurlar kaydedildi.');
+        toast('Kurlar kaydedildi.');
+      }
+
+      function otoTuretButon() {
+        kurlar.mod = 'oto';
+        altinKurlariniTuret();
+        kurlar.kaynak = 'Oto (USD+Ons)';
+        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        saveKurlar();
+        toast('Altın kurları USD ve Ons ile otomatik güncellendi.');
       }
 
       function bilezik22Hesapla() {
@@ -303,6 +353,7 @@
         }
         kurlar.GRAM_ALTIN = gram24;
         kurlar.BILEZIK_22 = Number((gram24 * 0.916).toFixed(2));
+        kurlar.mod = 'manuel';
         kurlar.kaynak = 'Manuel (22A×0.916)';
         kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         saveKurlar();
@@ -315,46 +366,66 @@
         toast('Varsayılan kurlara dönüldü.');
       }
 
-      function kurlariGuncelle(bildirimGoster) {
+      function fetchJsonTimeout(url, ms) {
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
-
-        fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', ctrl ? { signal: ctrl.signal } : {})
-          .then(function (res) { return res.ok ? res.json() : null; })
-          .then(function (rows) {
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+        return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+          .then(function (r) {
             if (timer) clearTimeout(timer);
-            var usdTry = 0;
-            if (Array.isArray(rows)) {
-              for (var i = 0; i < rows.length; i++) {
-                if (rows[i] && rows[i].quote === 'TRY') { usdTry = Number(rows[i].rate); break; }
-              }
-            } else if (rows && rows.rates && rows.rates.TRY) {
-              usdTry = Number(rows.rates.TRY);
-            }
-            if (isFinite(usdTry) && usdTry > 0) {
-              var eski = Number(kurlar.USD) || usdTry;
-              var oran = usdTry / eski;
-              kurlar.USD = Number(usdTry.toFixed(2));
-              if (String(kurlar.kaynak || '').indexOf('Manuel') !== 0 && Math.abs(oran - 1) > 0.0001) {
-                kurlar.GRAM_ALTIN = Number((kurlar.GRAM_ALTIN * oran).toFixed(2));
-                kurlar.CEYREK_ALTIN = Number((kurlar.CEYREK_ALTIN * oran).toFixed(2));
-                kurlar.CUMHURIYET_ALTIN = Number((kurlar.CUMHURIYET_ALTIN * oran).toFixed(2));
-                kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
-              }
-              kurlar.kaynak = 'Canlı USD';
-              kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-              saveKurlar();
-              if (bildirimGoster) toast('USD kuru güncellendi.');
-            } else {
-              kurInputlariniDoldur();
-              if (bildirimGoster) toast('Canlı kur alınamadı; kayıtlı kurlar kullanılıyor.');
-            }
+            return r.ok ? r.json() : null;
           })
           .catch(function () {
             if (timer) clearTimeout(timer);
-            kurInputlariniDoldur();
-            if (bildirimGoster) toast('Canlı kur alınamadı; kayıtlı kurlar kullanılıyor.');
+            return null;
           });
+      }
+
+      function kurlariGuncelle(bildirimGoster) {
+        var usdSoz = fetchJsonTimeout('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', 6000);
+        var onsSoz = fetchJsonTimeout('https://data-asg.goldprice.org/dbXRates/USD', 6000);
+
+        Promise.all([usdSoz, onsSoz]).then(function (sonuc) {
+          var usdData = sonuc[0];
+          var onsData = sonuc[1];
+          var guncel = false;
+
+          if (usdData) {
+            var usdTry = 0;
+            if (Array.isArray(usdData)) {
+              for (var i = 0; i < usdData.length; i++) {
+                if (usdData[i] && usdData[i].quote === 'TRY') { usdTry = Number(usdData[i].rate); break; }
+              }
+            } else if (usdData.rates && usdData.rates.TRY) {
+              usdTry = Number(usdData.rates.TRY);
+            }
+            if (isFinite(usdTry) && usdTry > 0) {
+              kurlar.USD = Number(usdTry.toFixed(2));
+              guncel = true;
+            }
+          }
+
+          if (onsData && Array.isArray(onsData.items) && onsData.items[0] && onsData.items[0].xauPrice) {
+            var xau = Number(onsData.items[0].xauPrice);
+            if (isFinite(xau) && xau > 0) {
+              kurlar.ONS_ALTIN = Number(xau.toFixed(2));
+              guncel = true;
+            }
+          }
+
+          if (guncel && kurlar.mod !== 'manuel') {
+            altinKurlariniTuret();
+            kurlar.kaynak = 'Canlı Oto';
+          } else if (!guncel && kurlar.mod !== 'manuel') {
+            altinKurlariniTuret();
+            kurlar.kaynak = 'Hesaplı (Kayıtlı)';
+          }
+
+          kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          saveKurlar();
+          if (bildirimGoster) {
+            toast(guncel ? 'USD ve altın kurları otomatik güncellendi.' : 'Canlı kaynak yanıt vermedi; mevcut kurlar korundu.');
+          }
+        });
       }
 
       function borcTlKarsiligi(b) {
@@ -709,10 +780,11 @@
         document.getElementById('borcBirim').addEventListener('change', borcBirimDegisti);
         document.getElementById('borcTutar').addEventListener('input', onizlemeGuncelle);
 
+        document.getElementById('btnOtoTuret').addEventListener('click', otoTuretButon);
         document.getElementById('btnBilezik22').addEventListener('click', bilezik22Hesapla);
         document.getElementById('btnVarsayilanKur').addEventListener('click', varsayilanKuraDon);
 
-        var kurKeys = ['USD', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22'];
+        var kurKeys = ['USD', 'ONS_ALTIN', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22', 'MAKAS'];
         for (var i = 0; i < kurKeys.length; i++) {
           document.getElementById('kur_' + kurKeys[i]).addEventListener('change', manuelKurKaydet);
         }
