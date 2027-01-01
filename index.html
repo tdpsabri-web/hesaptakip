@@ -355,7 +355,7 @@
             <button type="button" class="btn-blue btn-xs" id="btnKurGuncelle">Şimdi Güncelle</button>
           </div>
           <p class="small" id="kurAciklama" style="margin:0 0 8px">
-            Önce <b>Harem Altın</b> verisi denenir; tarayıcı CORS engeline takılırsa otomatik olarak <b>USD + Ons Altın</b> üzerinden makassız (1:1 spot) hesaplama yapılır.
+            Sırayla <b>Harem Proxy</b> → <b>Harem Altın</b> → <b>Çoklu USD/Ons</b> (frankfurter, open.er-api, goldprice, gold-api) denenir; <b>makassız (1:1 spot)</b> hesaplanır.
           </p>
           <div class="kur-grid">
             <div><label for="kur_USD">Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" inputmode="decimal"></div>
@@ -364,8 +364,9 @@
             <div><label for="kur_BILEZIK_22">22A Bilezik gr (₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_CEYREK_ALTIN">Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_CUMHURIYET_ALTIN">Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_PROXY">Harem Proxy URL (İsteğe bağlı)</label><input id="kur_PROXY" placeholder="https://..."></div>
           </div>
+          <label for="kur_PROXY">Harem Proxy URL (Cloudflare Worker vb.)</label>
+          <input id="kur_PROXY" placeholder="https://harem-proxy.kullanici.workers.dev">
           <div class="btn-row">
             <button type="button" class="btn-soft" id="btnBilezik22">24A × 0.916</button>
             <button type="button" class="btn-soft" id="btnOtoTuret">USD+Ons Türet</button>
@@ -462,7 +463,7 @@
         el.textContent = m;
         el.classList.remove('hidden');
         clearTimeout(toastT);
-        toastT = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+        toastT = setTimeout(function () { el.classList.add('hidden'); }, 2800);
       }
 
       function esc(s) {
@@ -499,9 +500,7 @@
           return window.crypto.subtle.digest('SHA-256', buf).then(function (digest) {
             var arr = Array.from(new Uint8Array(digest));
             return 'sha256_' + arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-          }).catch(function () {
-            return fallbackHash(payload);
-          });
+          }).catch(function () { return fallbackHash(payload); });
         }
         return Promise.resolve(fallbackHash(payload));
       }
@@ -522,7 +521,6 @@
             var parsed = JSON.parse(raw);
             if (parsed && parsed.user && parsed.hash && parsed.salt) return Promise.resolve(parsed);
           }
-          // Eski kaydı (varsa) tek seferlik migrate et
           var legacyRaw = sGet('hesap_auth_v2') || sGet('hesap_auth_v1');
           var user = 'admin', pass = '1234';
           if (legacyRaw) {
@@ -544,7 +542,7 @@
       function loadKurlar() {
         try {
           var raw = sGet(KUR_KEY) || sGet('hesap_kurlar_v2') || sGet('hesap_kurlar_v1');
-          return raw ? Object.assign({}, VARSAYILAN_KURLAR, JSON.parse(raw), { TRY: 1 }) : Object.assign({}, VARSAYILAN_KURLAR);
+          return raw ? Object.assign({}, VARSAYILAN_KURLAR, JSON.parse(raw), { TRY: 1, MAKAS: 0 }) : Object.assign({}, VARSAYILAN_KURLAR);
         } catch (e) { return Object.assign({}, VARSAYILAN_KURLAR); }
       }
       function loadData() {
@@ -599,13 +597,77 @@
         return (out.GRAM_ALTIN || out.USD) ? out : null;
       }
 
+      // Çoklu yedek USD/TRY zinciri
+      function fetchUsdTry() {
+        var sources = [
+          function () {
+            return fetchTO('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', 5000).then(function (u) {
+              if (!u) return 0;
+              if (Array.isArray(u)) {
+                for (var i = 0; i < u.length; i++) if (u[i] && u[i].quote === 'TRY') return Number(u[i].rate) || 0;
+              }
+              return (u.rates && Number(u.rates.TRY)) || 0;
+            });
+          },
+          function () {
+            return fetchTO('https://open.er-api.com/v6/latest/USD', 5000).then(function (u) {
+              return (u && u.rates && Number(u.rates.TRY)) || 0;
+            });
+          },
+          function () {
+            return fetchTO('https://api.exchangerate-api.com/v4/latest/USD', 5000).then(function (u) {
+              return (u && u.rates && Number(u.rates.TRY)) || 0;
+            });
+          }
+        ];
+        return new Promise(function (resolve) {
+          var idx = 0;
+          function next() {
+            if (idx >= sources.length) return resolve(0);
+            sources[idx++]().then(function (val) {
+              if (isFinite(val) && val > 0) resolve(Number(val.toFixed(2)));
+              else next();
+            });
+          }
+          next();
+        });
+      }
+
+      // Çoklu yedek XAU/USD (Ons Altın) zinciri
+      function fetchOnsUsd() {
+        var sources = [
+          function () {
+            return fetchTO('https://data-asg.goldprice.org/dbXRates/USD', 5000).then(function (o) {
+              return (o && Array.isArray(o.items) && o.items[0] && Number(o.items[0].xauPrice)) || 0;
+            });
+          },
+          function () {
+            return fetchTO('https://api.gold-api.com/price/XAU', 5000).then(function (o) {
+              return (o && Number(o.price)) || 0;
+            });
+          }
+        ];
+        return new Promise(function (resolve) {
+          var idx = 0;
+          function next() {
+            if (idx >= sources.length) return resolve(0);
+            sources[idx++]().then(function (val) {
+              if (isFinite(val) && val > 0) resolve(Number(val.toFixed(2)));
+              else next();
+            });
+          }
+          next();
+        });
+      }
+
       function kurlariGuncelle(bildir) {
         var saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        var haremUrl = kurlar.proxyUrl ? kurlar.proxyUrl.trim() : 'https://canlipiyasalar.haremaltin.com/tmp/altin.json?dil_kodu=tr';
+        var haremUrl = kurlar.proxyUrl ? kurlar.proxyUrl.trim() : '';
 
-        fetchTO(haremUrl, 5000).then(function (hj) {
-          var hp = haremParse(hj);
-          if (hp) {
+        var tryHarem = function (url, label) {
+          return fetchTO(url, 5000).then(function (hj) {
+            var hp = haremParse(hj);
+            if (!hp) return false;
             if (hp.USD) kurlar.USD = hp.USD;
             if (hp.ONS_ALTIN) kurlar.ONS_ALTIN = hp.ONS_ALTIN;
             if (hp.GRAM_ALTIN) kurlar.GRAM_ALTIN = hp.GRAM_ALTIN;
@@ -613,37 +675,40 @@
             if (hp.CUMHURIYET_ALTIN) kurlar.CUMHURIYET_ALTIN = hp.CUMHURIYET_ALTIN;
             if (hp.BILEZIK_22) kurlar.BILEZIK_22 = hp.BILEZIK_22;
             kurlar.mod = 'harem';
-            kurlar.kaynak = 'Harem Altın';
+            kurlar.kaynak = label;
             kurlar.guncelleme = saat;
             saveKurlar();
-            if (bildir) toast('Harem Altın kurları güncellendi.');
-            return;
-          }
+            if (bildir) toast(label + ' kurları güncellendi.');
+            return true;
+          });
+        };
 
-          Promise.all([
-            fetchTO('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', 6000),
-            fetchTO('https://data-asg.goldprice.org/dbXRates/USD', 6000)
-          ]).then(function (res) {
-            var ok = false;
-            var u = res[0], o = res[1];
-            if (u) {
-              var rate = 0;
-              if (Array.isArray(u)) {
-                for (var i = 0; i < u.length; i++) if (u[i] && u[i].quote === 'TRY') { rate = Number(u[i].rate); break; }
-              } else if (u.rates && u.rates.TRY) rate = Number(u.rates.TRY);
-              if (isFinite(rate) && rate > 0) { kurlar.USD = Number(rate.toFixed(2)); ok = true; }
-            }
-            if (o && Array.isArray(o.items) && o.items[0] && o.items[0].xauPrice) {
-              var x = Number(o.items[0].xauPrice);
-              if (isFinite(x) && x > 0) { kurlar.ONS_ALTIN = Number(x.toFixed(2)); ok = true; }
-            }
+        var directHarem = 'https://canlipiyasalar.haremaltin.com/tmp/altin.json?dil_kodu=tr';
+        var startPromise = haremUrl
+          ? tryHarem(haremUrl, 'Harem (Proxy)')
+          : Promise.resolve(false);
+
+        startPromise.then(function (done) {
+          if (done) return;
+          return tryHarem(directHarem, 'Harem Altın');
+        }).then(function (done2) {
+          if (done2) return;
+          // Çoklu USD + Ons Altın yedek zinciri
+          return Promise.all([fetchUsdTry(), fetchOnsUsd()]).then(function (res) {
+            var u = res[0], o = res[1], ok = false;
+            if (u > 0) { kurlar.USD = u; ok = true; }
+            if (o > 0) { kurlar.ONS_ALTIN = o; ok = true; }
             if (kurlar.mod !== 'manuel') {
               altinTuret();
               kurlar.kaynak = ok ? 'USD+Ons Canlı' : 'Kayıtlı Kur';
             }
             kurlar.guncelleme = saat;
             saveKurlar();
-            if (bildir) toast(ok ? 'Harem CORS engelledi; USD+Ons ile güncellendi.' : 'Canlı kur alınamadı; mevcut kurlar korundu.');
+            if (bildir) {
+              toast(ok
+                ? 'Harem engelledi; çoklu yedek USD+Ons ile güncellendi (makassız).'
+                : 'Hiçbir canlı kur yanıt vermedi; kayıtlı kurlar korundu.');
+            }
           });
         });
       }
@@ -669,7 +734,8 @@
         var pill = document.getElementById('kurKaynakTxt');
         var dot = document.getElementById('kurDot');
         if (pill) pill.textContent = kurlar.kaynak + ' · ' + kurlar.guncelleme;
-        if (dot) dot.className = (kurlar.kaynak === 'Harem Altın' || kurlar.kaynak === 'USD+Ons Canlı') ? 'dot' : 'dot warn';
+        var canlı = (kurlar.kaynak === 'Harem Altın' || kurlar.kaynak === 'Harem (Proxy)' || kurlar.kaynak === 'USD+Ons Canlı');
+        if (dot) dot.className = canlı ? 'dot' : 'dot warn';
 
         var keys = ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN'];
         for (var i = 0; i < keys.length; i++) {
@@ -972,7 +1038,7 @@
               var p = JSON.parse(String(r.result || '{}'));
               if (!Array.isArray(p.islemler) || !Array.isArray(p.borclar)) return toast('Geçersiz yedek.');
               data = { islemler: p.islemler, borclar: p.borclar };
-              if (p.kurlar) { kurlar = Object.assign({}, VARSAYILAN_KURLAR, p.kurlar, { TRY: 1 }); sSet(KUR_KEY, JSON.stringify(kurlar)); }
+              if (p.kurlar) { kurlar = Object.assign({}, VARSAYILAN_KURLAR, p.kurlar, { TRY: 1, MAKAS: 0 }); sSet(KUR_KEY, JSON.stringify(kurlar)); }
               saveData(); renderKurlar(); toast('Yedek yüklendi.');
             } catch (e) { toast('JSON okunamadı.'); }
           };
