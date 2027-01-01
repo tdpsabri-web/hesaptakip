@@ -355,7 +355,7 @@
             <button type="button" class="btn-blue btn-xs" id="btnKurGuncelle">Şimdi Güncelle</button>
           </div>
           <p class="small" id="kurAciklama" style="margin:0 0 8px">
-            Önce <b>Harem Altın</b> verisi denenir; tarayıcı CORS engeline takılırsa otomatik olarak <b>USD + Ons Altın</b> üzerinden canlı hesaplama yapılır.
+            Önce <b>Harem Altın</b> verisi denenir; tarayıcı CORS engeline takılırsa otomatik olarak <b>USD + Ons Altın</b> üzerinden makassız (1:1 spot) hesaplama yapılır.
           </p>
           <div class="kur-grid">
             <div><label for="kur_USD">Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" inputmode="decimal"></div>
@@ -364,7 +364,6 @@
             <div><label for="kur_BILEZIK_22">22A Bilezik gr (₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_CEYREK_ALTIN">Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
             <div><label for="kur_CUMHURIYET_ALTIN">Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_MAKAS">Kuyumcu Makası (%)</label><input id="kur_MAKAS" type="number" step="0.1" inputmode="decimal"></div>
             <div><label for="kur_PROXY">Harem Proxy URL (İsteğe bağlı)</label><input id="kur_PROXY" placeholder="https://..."></div>
           </div>
           <div class="btn-row">
@@ -436,7 +435,7 @@
         TRY: 1,
         USD: 51.84,
         ONS_ALTIN: 3580.00,
-        MAKAS: 2.5,
+        MAKAS: 0,
         GRAM_ALTIN: 5967.74,
         BILEZIK_22: 5466.45,
         CEYREK_ALTIN: 9757.25,
@@ -565,8 +564,8 @@
       function altinTuret() {
         var usd = Number(kurlar.USD) || VARSAYILAN_KURLAR.USD;
         var ons = Number(kurlar.ONS_ALTIN) || VARSAYILAN_KURLAR.ONS_ALTIN;
-        var m = 1 + (Number(kurlar.MAKAS) || 0) / 100;
-        kurlar.GRAM_ALTIN = Number((((ons / ONS_GRAM) * usd) * m).toFixed(2));
+        kurlar.MAKAS = 0;
+        kurlar.GRAM_ALTIN = Number(((ons / ONS_GRAM) * usd).toFixed(2));
         kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
         kurlar.CEYREK_ALTIN = Number((kurlar.BILEZIK_22 * 1.75).toFixed(2));
         kurlar.CUMHURIYET_ALTIN = Number((kurlar.BILEZIK_22 * 7.216).toFixed(2));
@@ -672,7 +671,7 @@
         if (pill) pill.textContent = kurlar.kaynak + ' · ' + kurlar.guncelleme;
         if (dot) dot.className = (kurlar.kaynak === 'Harem Altın' || kurlar.kaynak === 'USD+Ons Canlı') ? 'dot' : 'dot warn';
 
-        var keys = ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN','MAKAS'];
+        var keys = ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN'];
         for (var i = 0; i < keys.length; i++) {
           var el = document.getElementById('kur_' + keys[i]);
           if (el) el.value = Number(kurlar[keys[i]] || 0);
@@ -877,16 +876,15 @@
       }
 
       function kurDegisti() {
-        var prevU = kurlar.USD, prevO = kurlar.ONS_ALTIN, prevM = kurlar.MAKAS;
+        var prevU = kurlar.USD, prevO = kurlar.ONS_ALTIN;
         var u = Number(document.getElementById('kur_USD').value);
         var o = Number(document.getElementById('kur_ONS_ALTIN').value);
-        var m = Number(document.getElementById('kur_MAKAS').value);
         if (isFinite(u) && u > 0) kurlar.USD = u;
         if (isFinite(o) && o > 0) kurlar.ONS_ALTIN = o;
-        if (isFinite(m) && m >= 0) kurlar.MAKAS = m;
+        kurlar.MAKAS = 0;
         kurlar.proxyUrl = document.getElementById('kur_PROXY').value.trim();
 
-        if (kurlar.USD !== prevU || kurlar.ONS_ALTIN !== prevO || kurlar.MAKAS !== prevM) {
+        if (kurlar.USD !== prevU || kurlar.ONS_ALTIN !== prevO) {
           altinTuret(); kurlar.mod = 'oto'; kurlar.kaynak = 'USD+Ons Manuel';
         } else {
           ['GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN'].forEach(function (k) {
@@ -944,7 +942,7 @@
           kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
           kurlar.mod = 'manuel'; kurlar.kaynak = 'Manuel (22A)'; saveKurlar(); toast('22 ayar bilezik güncellendi.');
         });
-        ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN','MAKAS','PROXY'].forEach(function (k) {
+        ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN','PROXY'].forEach(function (k) {
           document.getElementById('kur_' + k).addEventListener('change', kurDegisti);
         });
 
