@@ -3,148 +3,412 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
   <title>HesapTakip</title>
   <style>
-    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:env(safe-area-inset-bottom)}
-    header{background:#0f2a44;color:#fff;padding:16px;text-align:center;font-weight:800;font-size:20px;position:sticky;top:0;z-index:20}
-    .card{background:#fff;margin:12px;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
-    input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff;color:#0f172a}
-    button{width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:700;font-size:16px;margin-top:8px;cursor:pointer;touch-action:manipulation}
-    button:active{transform:scale(.99)}
-    .btn2{background:#0f2a44}.btnRed{background:#dc2626}.btnGray{background:#64748b}.btnAmber{background:#d97706}
-    .row{display:flex;gap:10px}.row>div{flex:1;background:#f8fafc;border-radius:12px;padding:12px;text-align:center}
-    .big{font-size:22px;font-weight:800}.green{color:#16a34a}.red{color:#dc2626}.muted{color:#64748b;text-decoration:line-through}
-    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e2e8f0}
-    .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-    .mini{width:auto;padding:6px 10px;font-size:13px;margin-top:0;border-radius:8px}
-    .tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{background:#e2e8f0;color:#0f172a;margin-top:0;padding:11px 8px;font-size:15px}.tabs button.active{background:#0f2a44;color:#fff}
-    .hidden{display:none}.small{font-size:13px;color:#64748b}
-    .uyari{background:#fef2f2;border:2px solid #dc2626;color:#991b1b;border-radius:12px;padding:12px;margin:12px;font-weight:700}
-    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f2a44;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.22);max-width:92vw;text-align:center}
-    .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534;margin-left:6px}
-    .kurBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:10px}
-    .kurGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .kurGrid label{font-size:12px;color:#475569;font-weight:600;display:block}
-    .kurGrid input{margin:4px 0 0;padding:9px;font-size:14px}
-    .ozetSatir{display:flex;justify-content:space-between;font-size:13px;color:#334155;padding:4px 0}
-    .hataBox{color:#dc2626;font-size:13px;margin-top:8px;word-break:break-word}
-    .filtreBar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    :root{
+      --bg:#f8fafc;
+      --surface:#ffffff;
+      --surface-2:#f1f5f9;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#e2e8f0;
+      --primary:#0f172a;
+      --accent:#2563eb;
+      --green:#10b981;
+      --green-bg:#ecfdf5;
+      --red:#ef4444;
+      --red-bg:#fef2f2;
+      --amber:#f59e0b;
+      --amber-bg:#fffbeb;
+      --radius:18px;
+      --shadow:0 4px 20px -2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+      padding-bottom:calc(88px + env(safe-area-inset-bottom));
+      line-height:1.4;
+    }
+    .topbar{
+      position:sticky;top:0;z-index:30;
+      background:rgba(15,23,42,.92);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      color:#fff;
+      padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+    .status-pill{
+      font-size:11px;font-weight:600;
+      background:rgba(255,255,255,.14);
+      padding:4px 10px;border-radius:999px;
+      display:flex;align-items:center;gap:5px;
+    }
+    .dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
+    .dot.warn{background:#f59e0b}
+    .container{max-width:520px;margin:0 auto;padding:12px}
+    .card{
+      background:var(--surface);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(226,232,240,.7);
+      margin-bottom:12px;
+    }
+    .hero{
+      background:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#334155 100%);
+      color:#fff;border:none;
+      padding:20px 18px;
+      position:relative;overflow:hidden;
+    }
+    .hero-label{font-size:12px;color:rgba(255,255,255,.72);font-weight:500}
+    .hero-val{font-size:32px;font-weight:800;letter-spacing:-.8px;margin:4px 0 14px}
+    .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .hero-stat{
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:14px;padding:10px 12px;
+    }
+    .hero-stat .lbl{font-size:11px;color:rgba(255,255,255,.7);margin-bottom:2px}
+    .hero-stat .val{font-size:17px;font-weight:700}
+    .hero-footer{
+      margin-top:12px;padding-top:12px;
+      border-top:1px solid rgba(255,255,255,.12);
+      display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;
+    }
+    .ticker{
+      display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;
+      scrollbar-width:none;
+    }
+    .ticker::-webkit-scrollbar{display:none}
+    .chip{
+      flex:0 0 auto;background:var(--surface);border:1px solid var(--border);
+      border-radius:14px;padding:8px 12px;box-shadow:0 1px 4px rgba(15,23,42,.04);
+      min-width:108px;
+    }
+    .chip .c-name{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+    .chip .c-val{font-size:14px;font-weight:800;color:var(--text);margin-top:2px}
+    .section-title{
+      font-size:15px;font-weight:800;margin:4px 0 10px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    label{font-size:12px;font-weight:600;color:#475569;display:block;margin-top:8px}
+    input,select{
+      width:100%;padding:12px 13px;margin:4px 0 2px;
+      border:1.5px solid var(--border);border-radius:12px;
+      font-size:16px;background:#fff;color:var(--text);outline:none;
+      transition:border-color .15s;
+    }
+    input:focus,select:focus{border-color:var(--accent)}
+    button{
+      width:100%;padding:13px;border:0;border-radius:12px;
+      background:var(--primary);color:#fff;font-weight:700;font-size:15px;
+      margin-top:10px;cursor:pointer;touch-action:manipulation;
+      transition:transform .08s,opacity .15s;
+    }
+    button:active{transform:scale(.98);opacity:.92}
+    .btn-green{background:var(--green)}
+    .btn-blue{background:var(--accent)}
+    .btn-red{background:var(--red)}
+    .btn-amber{background:var(--amber)}
+    .btn-soft{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+    .btn-xs{width:auto;padding:6px 10px;font-size:12px;margin:0;border-radius:9px}
+    .btn-row{display:flex;gap:8px}
+    .btn-row button{flex:1}
+    .item{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      padding:12px 0;border-bottom:1px solid var(--border);
+    }
+    .item:last-child{border-bottom:none;padding-bottom:2px}
+    .item-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .avatar{
+      width:38px;height:38px;border-radius:12px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      font-size:17px;font-weight:700;
+    }
+    .av-in{background:var(--green-bg);color:var(--green)}
+    .av-out{background:var(--red-bg);color:var(--red)}
+    .av-gold{background:var(--amber-bg);color:#b45309}
+    .item-title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .item-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .item-right{text-align:right;flex-shrink:0}
+    .amount{font-weight:800;font-size:14px}
+    .green{color:var(--green)}.red{color:var(--red)}.muted{color:var(--muted);text-decoration:line-through}
+    .badge{
+      display:inline-block;padding:2px 7px;border-radius:999px;
+      font-size:10px;font-weight:700;background:var(--green-bg);color:#047857;margin-left:5px;
+    }
+    .seg{
+      display:flex;background:var(--surface-2);padding:4px;border-radius:12px;gap:4px;margin-bottom:10px;
+    }
+    .seg button{
+      margin:0;padding:8px;font-size:13px;background:transparent;color:var(--muted);
+      border-radius:9px;font-weight:700;
+    }
+    .seg button.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(15,23,42,.08)}
+    .kur-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .alert{
+      background:var(--red-bg);border:1px solid #fecaca;color:#991b1b;
+      border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13px;font-weight:600;
+    }
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;z-index:40;
+      background:rgba(255,255,255,.94);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-top:1px solid var(--border);
+      display:flex;justify-content:space-around;
+      padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn{
+      background:transparent;color:var(--muted);margin:0;padding:6px 10px;
+      border-radius:12px;font-size:11px;font-weight:700;
+      display:flex;flex-direction:column;align-items:center;gap:3px;width:auto;flex:1;
+    }
+    .nav-btn .ico{font-size:20px;line-height:1}
+    .nav-btn.active{color:var(--accent);background:#eff6ff}
+    .preview-box{
+      background:var(--surface-2);border-radius:12px;padding:10px 12px;
+      font-size:13px;color:#334155;margin-top:8px;display:flex;justify-content:space-between;align-items:center;
+    }
+    .toast{
+      position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;
+      transform:translateX(-50%);background:#0f172a;color:#fff;
+      padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;
+      z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:90vw;text-align:center;
+    }
+    .login-wrap{max-width:400px;margin:12vh auto 0;padding:16px}
+    .login-logo{
+      width:60px;height:60px;border-radius:18px;margin:0 auto 12px;
+      background:linear-gradient(135deg,#0f172a,#2563eb);
+      color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;
+      box-shadow:0 10px 25px rgba(37,99,235,.25);
+    }
+    .hidden{display:none!important}
+    .small{font-size:12px;color:var(--muted)}
+    .hata{color:var(--red);font-size:12px;margin-top:8px;text-align:center}
   </style>
 </head>
 <body>
-  <header>💰 HesapTakip</header>
 
-  <div id="login" class="card">
-    <h2>Giriş Yap</h2>
-    <input id="u" placeholder="Kullanıcı Adı" autocapitalize="none" autocorrect="off" autocomplete="username">
-    <input id="p" type="password" placeholder="Şifre" autocomplete="current-password">
-    <button type="button" id="btnGiris">Giriş Yap</button>
-    <button type="button" class="btnGray" id="btnSifirla">Giriş Kaydını Sıfırla</button>
-    <p class="small">İlk giriş: <b>admin</b> / <b>1234</b></p>
-    <div id="jsHata" class="hataBox"></div>
+  <!-- GİRİŞ EKRANI -->
+  <div id="loginView" class="login-wrap">
+    <div class="card" style="padding:24px 20px">
+      <div class="login-logo">💰</div>
+      <h2 style="text-align:center;margin:0 0 4px;font-size:22px">HesapTakip</h2>
+      <p class="small" style="text-align:center;margin:0 0 18px">Gelir, gider, altın & döviz borç yönetimi</p>
+      <label for="u">Kullanıcı Adı</label>
+      <input id="u" placeholder="Kullanıcı adınız" autocapitalize="none" autocorrect="off" autocomplete="username">
+      <label for="p">Şifre</label>
+      <input id="p" type="password" placeholder="Şifreniz" autocomplete="current-password">
+      <button type="button" id="btnGiris">Giriş Yap</button>
+      <div id="jsHata" class="hata"></div>
+    </div>
   </div>
 
-  <div id="app" class="hidden">
-    <div id="vadeKutusu"></div>
+  <!-- ANA UYGULAMA -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="brand">💰 HesapTakip</div>
+      <div class="status-pill" id="kurDurumPill"><span class="dot" id="kurDot"></span><span id="kurKaynakTxt">Yükleniyor</span></div>
+    </header>
 
-    <div class="card">
-      <div class="small">Toplam Bakiye (TL)</div>
-      <div class="big" id="bakiye">₺0</div>
-      <div class="row" style="margin-top:10px">
-        <div><div class="small">Gelir</div><div class="big green" id="gelir">₺0</div></div>
-        <div><div class="small">Gider</div><div class="big red" id="gider">₺0</div></div>
-      </div>
-      <div style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px">
-        <div class="ozetSatir"><span>Açık Borç (TL karşılığı)</span><b class="red" id="acikBorcTl">₺0</b></div>
-        <div class="ozetSatir"><span>Açık Alacak (TL karşılığı)</span><b class="green" id="acikAlacakTl">₺0</b></div>
-      </div>
-      <div class="kurBar">
-        <div class="small" id="kurBilgi">Kurlar yükleniyor...</div>
-        <button type="button" class="mini btn2" id="btnKurGuncelle">Kurları Güncelle</button>
-      </div>
-    </div>
+    <main class="container">
+      <!-- SEKME 1: ÖZET -->
+      <section id="tab-ozet">
+        <div id="vadeKutusu"></div>
 
-    <div class="card">
-      <div class="tabs">
-        <button type="button" class="active" data-sekme="islem">İşlem Ekle</button>
-        <button type="button" data-sekme="borc">Borç Ekle</button>
-        <button type="button" data-sekme="liste">Listeler</button>
-      </div>
-
-      <div id="islem">
-        <select id="tur">
-          <option value="gelir">Gelir</option>
-          <option value="gider">Gider</option>
-        </select>
-        <input id="aciklama" placeholder="Açıklama - Örn: Maaş, Market">
-        <input id="tutar" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Tutar ₺">
-        <select id="kat">
-          <option>Genel</option><option>Maaş</option><option>Market</option><option>Kira</option>
-          <option>Yakıt</option><option>Yemek</option><option>İş</option><option>Diğer</option>
-        </select>
-        <button type="button" id="btnIslemKaydet">Kaydet</button>
-      </div>
-
-      <div id="borc" class="hidden">
-        <select id="borcTur">
-          <option value="borcum">Benim Borcum (Ödeyeceğim)</option>
-          <option value="alacak">Alacağım Var</option>
-        </select>
-        <select id="borcBirim">
-          <option value="TRY">TL (₺)</option>
-          <option value="GRAM_ALTIN">24 Ayar Gram Altın (gr)</option>
-          <option value="CEYREK_ALTIN">Çeyrek Altın (adet)</option>
-          <option value="CUMHURIYET_ALTIN">Cumhuriyet Altını (adet)</option>
-          <option value="BILEZIK_22">22 Ayar Bilezik (gr)</option>
-          <option value="USD">Dolar (USD)</option>
-        </select>
-        <input id="kisi" placeholder="Kişi Adı">
-        <input id="borcTutar" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Miktar / Tutar">
-        <div class="small" id="borcTahmin" style="margin:2px 0 6px">Tahmini TL karşılığı: ₺0</div>
-        <input id="vade" type="date">
-        <button type="button" class="btn2" id="btnBorcKaydet">Borcu Kaydet</button>
-      </div>
-
-      <div id="liste" class="hidden">
-        <div class="card" style="margin:0 0 12px;box-shadow:none;border:1px solid #e2e8f0">
-          <h4 style="margin:0 0 6px">Kur Ayarları (TL Karşılığı)</h4>
-          <div class="small">USD ve ons altın otomatik çekilir; 24 ayar gram, 22 ayar bilezik, çeyrek ve Cumhuriyet kurları otomatik türetilir veya buradan elle ezilebilir.</div>
-          <div class="kurGrid">
-            <div><label for="kur_USD">Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_ONS_ALTIN">Ons Altın (XAU/USD)</label><input id="kur_ONS_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_GRAM_ALTIN">24 Ayar Gram Altın (₺)</label><input id="kur_GRAM_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_CEYREK_ALTIN">Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_CUMHURIYET_ALTIN">Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_BILEZIK_22">22 Ayar Bilezik (gr ₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" inputmode="decimal"></div>
-            <div><label for="kur_MAKAS">Kuyumcu Makası (%)</label><input id="kur_MAKAS" type="number" step="0.1" inputmode="decimal"></div>
+        <div class="card hero">
+          <div class="hero-label">Net Kasa Bakiyesi (TL)</div>
+          <div class="hero-val" id="bakiye">₺0</div>
+          <div class="hero-grid">
+            <div class="hero-stat">
+              <div class="lbl">Toplam Gelir</div>
+              <div class="val" style="color:#34d399" id="gelir">₺0</div>
+            </div>
+            <div class="hero-stat">
+              <div class="lbl">Toplam Gider</div>
+              <div class="val" style="color:#fb7185" id="gider">₺0</div>
+            </div>
           </div>
-          <button type="button" class="btn2" id="btnOtoTuret">Otomatik Kurları Yeniden Türet (USD + Ons)</button>
-          <button type="button" class="btn2" id="btnBilezik22">24 Ayar × 0.916 ile Bileziği Güncelle</button>
-          <button type="button" class="btnGray" id="btnVarsayilanKur">Varsayılan Kurlara Dön</button>
+          <div class="hero-footer">
+            <div>Açık Borç: <b style="color:#fca5a5" id="acikBorcTl">₺0</b></div>
+            <div>Alacak: <b style="color:#6ee7b7" id="acikAlacakTl">₺0</b></div>
+          </div>
         </div>
 
-        <div id="listeIcerik"></div>
+        <div class="ticker" id="kurTicker"></div>
 
-        <button type="button" class="btnGray" id="btnYedekKopyala">JSON Yedeğini Kopyala</button>
-        <button type="button" class="btn2" id="btnCsvIndir">CSV / Excel İndir</button>
-        <input type="file" id="yedekDosya" accept=".json,application/json" class="hidden">
-        <button type="button" class="btnGray" id="btnYedekYukle">Yedekten Geri Yükle</button>
-        <button type="button" class="btnAmber" id="btnSifreDegistir">Şifre Değiştir</button>
-        <button type="button" class="btnRed" id="btnCikis">Çıkış Yap</button>
-      </div>
-    </div>
+        <div class="card">
+          <div class="section-title">
+            <span>Son İşlemler</span>
+            <button type="button" class="btn-soft btn-xs" data-go="islem">Tümü</button>
+          </div>
+          <div id="sonIslemler"></div>
+        </div>
 
-    <div class="card"><h3>Son İşlemler</h3><div id="islemler"></div></div>
-    <div class="card">
-      <h3>Borçlarım</h3>
-      <div class="filtreBar">
-        <button type="button" class="mini btn2" data-filtre="hepsi">Tümü</button>
-        <button type="button" class="mini btnGray" data-filtre="acik">Açık</button>
-        <button type="button" class="mini btnGray" data-filtre="odendi">Ödendi</button>
-      </div>
-      <div id="borclar"></div>
-    </div>
+        <div class="card">
+          <div class="section-title">
+            <span>Aktif Borçlar & Alacaklar</span>
+            <button type="button" class="btn-soft btn-xs" data-go="borc">Tümü</button>
+          </div>
+          <div id="ozetBorclar"></div>
+        </div>
+      </section>
+
+      <!-- SEKME 2: İŞLEMLER -->
+      <section id="tab-islem" class="hidden">
+        <div class="card">
+          <div class="section-title"><span>Yeni Gelir / Gider Ekle</span></div>
+          <div class="seg" id="islemTurSeg">
+            <button type="button" class="active" data-tur="gelir">＋ Gelir</button>
+            <button type="button" data-tur="gider">－ Gider</button>
+          </div>
+          <label for="aciklama">Açıklama</label>
+          <input id="aciklama" placeholder="Örn: Maaş, Market, Yakıt">
+          <div class="kur-grid">
+            <div>
+              <label for="tutar">Tutar (₺)</label>
+              <input id="tutar" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+            </div>
+            <div>
+              <label for="kat">Kategori</label>
+              <select id="kat">
+                <option>Genel</option><option>Maaş</option><option>Market</option><option>Kira</option>
+                <option>Yakıt</option><option>Yemek</option><option>Fatura</option><option>İş</option><option>Diğer</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn-green" id="btnIslemKaydet">İşlemi Kaydet</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Tüm İşlem Geçmişi</span></div>
+          <div id="tumIslemler"></div>
+        </div>
+      </section>
+
+      <!-- SEKME 3: BORÇLAR -->
+      <section id="tab-borc" class="hidden">
+        <div class="card">
+          <div class="section-title"><span>Yeni Borç / Alacak Ekle</span></div>
+          <div class="seg" id="borcTurSeg">
+            <button type="button" class="active" data-btur="borcum">Ödeyeceğim</button>
+            <button type="button" data-btur="alacak">Alacağım</button>
+          </div>
+          <div class="kur-grid">
+            <div>
+              <label for="kisi">Kişi / Kurum</label>
+              <input id="kisi" placeholder="Örn: Ahmet">
+            </div>
+            <div>
+              <label for="borcBirim">Birim</label>
+              <select id="borcBirim">
+                <option value="TRY">TL (₺)</option>
+                <option value="GRAM_ALTIN">24A Gram Altın</option>
+                <option value="BILEZIK_22">22A Bilezik (gr)</option>
+                <option value="CEYREK_ALTIN">Çeyrek Altın</option>
+                <option value="CUMHURIYET_ALTIN">Cumhuriyet Altını</option>
+                <option value="USD">Dolar (USD)</option>
+              </select>
+            </div>
+          </div>
+          <div class="kur-grid">
+            <div>
+              <label for="borcTutar">Miktar</label>
+              <input id="borcTutar" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Örn: 10">
+            </div>
+            <div>
+              <label for="vade">Vade Tarihi</label>
+              <input id="vade" type="date">
+            </div>
+          </div>
+          <div class="preview-box">
+            <span>Güncel TL Karşılığı</span>
+            <b id="borcTahmin">₺0</b>
+          </div>
+          <button type="button" class="btn-blue" id="btnBorcKaydet">Borcu Kaydet</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Borç & Alacak Listesi</span></div>
+          <div class="seg" id="borcFiltreSeg">
+            <button type="button" class="active" data-filtre="hepsi">Tümü</button>
+            <button type="button" data-filtre="acik">Açık</button>
+            <button type="button" data-filtre="odendi">Ödendi</button>
+          </div>
+          <div id="tumBorclar"></div>
+        </div>
+      </section>
+
+      <!-- SEKME 4: KURLAR & AYARLAR -->
+      <section id="tab-ayar" class="hidden">
+        <div class="card">
+          <div class="section-title">
+            <span>Canlı Altın & Döviz Kurları</span>
+            <button type="button" class="btn-blue btn-xs" id="btnKurGuncelle">Şimdi Güncelle</button>
+          </div>
+          <p class="small" id="kurAciklama" style="margin:0 0 8px">
+            Önce <b>Harem Altın</b> verisi denenir; tarayıcı CORS engeline takılırsa otomatik olarak <b>USD + Ons Altın</b> üzerinden canlı hesaplama yapılır.
+          </p>
+          <div class="kur-grid">
+            <div><label for="kur_USD">Dolar (USD ₺)</label><input id="kur_USD" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_ONS_ALTIN">Ons Altın (USD)</label><input id="kur_ONS_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_GRAM_ALTIN">24A Gram Altın (₺)</label><input id="kur_GRAM_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_BILEZIK_22">22A Bilezik gr (₺)</label><input id="kur_BILEZIK_22" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_CEYREK_ALTIN">Çeyrek Altın (₺)</label><input id="kur_CEYREK_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_CUMHURIYET_ALTIN">Cumhuriyet Altını (₺)</label><input id="kur_CUMHURIYET_ALTIN" type="number" step="0.01" inputmode="decimal"></div>
+            <div><label for="kur_MAKAS">Kuyumcu Makası (%)</label><input id="kur_MAKAS" type="number" step="0.1" inputmode="decimal"></div>
+            <div><label for="kur_PROXY">Harem Proxy URL (İsteğe bağlı)</label><input id="kur_PROXY" placeholder="https://..."></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-soft" id="btnBilezik22">24A × 0.916</button>
+            <button type="button" class="btn-soft" id="btnOtoTuret">USD+Ons Türet</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Yedekleme & Veri</span></div>
+          <div class="btn-row">
+            <button type="button" class="btn-soft" id="btnYedekKopyala">JSON Kopyala</button>
+            <button type="button" class="btn-blue" id="btnCsvIndir">CSV / Excel</button>
+          </div>
+          <input type="file" id="yedekDosya" accept=".json,application/json" class="hidden">
+          <button type="button" class="btn-soft" id="btnYedekYukle">JSON Yedekten Geri Yükle</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Güvenlik & Hesap Bilgileri</span></div>
+          <p class="small" style="margin:0 0 8px">
+            Aktif kullanıcı: <b id="aktifKullaniciTxt">-</b> · Tarayıcı içi doğrulama tam sunucu güvenliği sağlamaz; güçlü bir şifre kullanın.
+          </p>
+          <label for="mevcutSifre">Mevcut Şifre</label>
+          <input id="mevcutSifre" type="password" placeholder="Mevcut şifreniz" autocomplete="current-password">
+          <label for="yeniKullanici">Yeni Kullanıcı Adı</label>
+          <input id="yeniKullanici" placeholder="En az 3 karakter" autocapitalize="none" autocorrect="off">
+          <label for="yeniSifre">Yeni Şifre (İsteğe bağlı)</label>
+          <input id="yeniSifre" type="password" placeholder="Değişmeyecekse boş bırakın" autocomplete="new-password">
+          <div class="btn-row">
+            <button type="button" class="btn-amber" id="btnHesapGuncelle">Hesabı Güncelle</button>
+            <button type="button" class="btn-red" id="btnCikis">Çıkış Yap</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ALT MENÜ -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="ozet"><span class="ico">📊</span><span>Özet</span></button>
+      <button type="button" class="nav-btn" data-tab="islem"><span class="ico">↕️</span><span>İşlemler</span></button>
+      <button type="button" class="nav-btn" data-tab="borc"><span class="ico">🪙</span><span>Borçlar</span></button>
+      <button type="button" class="nav-btn" data-tab="ayar"><span class="ico">⚙️</span><span>Kurlar</span></button>
+    </nav>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -153,31 +417,18 @@
     (function () {
       'use strict';
 
-      function hataYaz(msg) {
-        var el = document.getElementById('jsHata');
-        if (el) el.textContent = msg;
-      }
-
-      window.addEventListener('error', function (ev) {
-        hataYaz('Hata: ' + (ev && ev.message ? ev.message : 'Bilinmeyen script hatası'));
-      });
-
-      window.addEventListener('unhandledrejection', function (ev) {
-        hataYaz('Bağlantı/işlem hatası: ' + (ev && ev.reason ? String(ev.reason) : 'Bilinmeyen'));
-      });
-
       var STORAGE_KEY = 'hesap_v2';
-      var AUTH_KEY = 'hesap_auth_v2';
-      var KUR_KEY = 'hesap_kurlar_v2';
+      var AUTH_KEY = 'hesap_auth_v3';
+      var KUR_KEY = 'hesap_kurlar_v3';
       var SESSION_KEY = 'hesap_logged_in';
       var ONS_GRAM = 31.1034768;
 
       var BIRIM_ETIKET = {
         TRY: '₺',
-        GRAM_ALTIN: 'gr 24 ayar altın',
+        GRAM_ALTIN: 'gr 24A',
+        BILEZIK_22: 'gr 22A',
         CEYREK_ALTIN: 'çeyrek',
         CUMHURIYET_ALTIN: 'cumhuriyet',
-        BILEZIK_22: 'gr 22 ayar bilezik',
         USD: 'USD'
       };
 
@@ -185,653 +436,573 @@
         TRY: 1,
         USD: 51.84,
         ONS_ALTIN: 3580.00,
-        MAKAS: 3.0,
+        MAKAS: 2.5,
         GRAM_ALTIN: 5967.74,
+        BILEZIK_22: 5466.45,
         CEYREK_ALTIN: 9757.25,
         CUMHURIYET_ALTIN: 39850.00,
-        BILEZIK_22: 5466.45,
+        proxyUrl: '',
         mod: 'oto',
         kaynak: 'Varsayılan',
         guncelleme: '-'
       };
 
-      var memStore = {};
-      function storageGet(k) {
-        try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
-      }
-      function storageSet(k, v) {
-        try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
-      }
-      function storageRemove(k) {
-        try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; }
-      }
-      function sessionGet(k) {
-        try { return window.sessionStorage.getItem(k); } catch (e) { return memStore['s_' + k] || null; }
-      }
-      function sessionSet(k, v) {
-        try { window.sessionStorage.setItem(k, v); } catch (e) { memStore['s_' + k] = v; }
-      }
-      function sessionRemove(k) {
-        try { window.sessionStorage.removeItem(k); } catch (e) { delete memStore['s_' + k]; }
-      }
+      var mem = {};
+      function sGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+      function sSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+      function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return mem['s_' + k] || null; } }
+      function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { mem['s_' + k] = v; } }
+      function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) { delete mem['s_' + k]; } }
 
-      var toastTimer = null;
-      function toast(msg) {
+      function hataYaz(m) { var e = document.getElementById('jsHata'); if (e) e.textContent = m; }
+      window.addEventListener('error', function (ev) { hataYaz('Hata: ' + (ev && ev.message || 'Bilinmeyen')); });
+
+      var toastT = null;
+      function toast(m) {
         var el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
+        el.textContent = m;
         el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+        clearTimeout(toastT);
+        toastT = setTimeout(function () { el.classList.add('hidden'); }, 2600);
       }
 
-      function esc(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
       }
-
-      function genId() {
-        return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-      }
-
+      function fmtTL(n) { return '₺' + Math.round(Number(n) || 0).toLocaleString('tr-TR'); }
+      function genId() { return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
       function parseDate(iso) {
         if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
         var p = iso.split('-');
         return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
       }
+      function fmtDate(iso) { var d = parseDate(iso); return d ? d.toLocaleDateString('tr-TR') : '-'; }
+      function trNum(v) {
+        if (typeof v === 'number') return v;
+        var s = String(v || '').trim().replace(/\./g, '').replace(',', '.');
+        var n = Number(s);
+        return isFinite(n) ? n : 0;
+      }
 
-      function fmtDate(iso) {
-        var d = parseDate(iso);
-        return d ? d.toLocaleDateString('tr-TR') : '-';
+      function fallbackHash(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'fnv_' + (h >>> 0).toString(16);
+      }
+
+      function hashSecret(salt, secret) {
+        var payload = salt + ':' + secret;
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          var buf = new TextEncoder().encode(payload);
+          return window.crypto.subtle.digest('SHA-256', buf).then(function (digest) {
+            var arr = Array.from(new Uint8Array(digest));
+            return 'sha256_' + arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+          }).catch(function () {
+            return fallbackHash(payload);
+          });
+        }
+        return Promise.resolve(fallbackHash(payload));
+      }
+
+      function makeSalt() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          var a = new Uint8Array(8);
+          window.crypto.getRandomValues(a);
+          return Array.from(a).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+        return String(Date.now()) + '_' + Math.random().toString(16).slice(2, 10);
+      }
+
+      function ensureAuthRecord() {
+        try {
+          var raw = sGet(AUTH_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.user && parsed.hash && parsed.salt) return Promise.resolve(parsed);
+          }
+          // Eski kaydı (varsa) tek seferlik migrate et
+          var legacyRaw = sGet('hesap_auth_v2') || sGet('hesap_auth_v1');
+          var user = 'admin', pass = '1234';
+          if (legacyRaw) {
+            var l = JSON.parse(legacyRaw);
+            if (l && l.user) user = String(l.user);
+            if (l && l.pass) pass = String(l.pass);
+          }
+          var salt = makeSalt();
+          return hashSecret(salt, pass).then(function (hash) {
+            var rec = { user: user, salt: salt, hash: hash };
+            sSet(AUTH_KEY, JSON.stringify(rec));
+            return rec;
+          });
+        } catch (e) {
+          return Promise.resolve({ user: 'admin', salt: 's', hash: fallbackHash('s:1234') });
+        }
       }
 
       function loadKurlar() {
         try {
-          var raw = storageGet(KUR_KEY) || storageGet('hesap_kurlar_v1');
-          if (!raw) return Object.assign({}, VARSAYILAN_KURLAR);
-          var p = JSON.parse(raw);
-          return Object.assign({}, VARSAYILAN_KURLAR, p || {}, { TRY: 1 });
-        } catch (e) {
-          return Object.assign({}, VARSAYILAN_KURLAR);
-        }
+          var raw = sGet(KUR_KEY) || sGet('hesap_kurlar_v2') || sGet('hesap_kurlar_v1');
+          return raw ? Object.assign({}, VARSAYILAN_KURLAR, JSON.parse(raw), { TRY: 1 }) : Object.assign({}, VARSAYILAN_KURLAR);
+        } catch (e) { return Object.assign({}, VARSAYILAN_KURLAR); }
+      }
+      function loadData() {
+        try {
+          var raw = sGet(STORAGE_KEY) || sGet('hesap');
+          var p = raw ? JSON.parse(raw) : {};
+          return { islemler: Array.isArray(p.islemler) ? p.islemler : [], borclar: Array.isArray(p.borclar) ? p.borclar : [] };
+        } catch (e) { return { islemler: [], borclar: [] }; }
       }
 
       var kurlar = loadKurlar();
+      var data = loadData();
+      var islemTur = 'gelir';
+      var borcTur = 'borcum';
       var borcFiltre = 'hepsi';
 
-      function altinKurlariniTuret() {
+      function altinTuret() {
         var usd = Number(kurlar.USD) || VARSAYILAN_KURLAR.USD;
         var ons = Number(kurlar.ONS_ALTIN) || VARSAYILAN_KURLAR.ONS_ALTIN;
-        var makasOran = 1 + (Number(kurlar.MAKAS) || 0) / 100;
-        var gram24 = (ons / ONS_GRAM) * usd;
-        kurlar.GRAM_ALTIN = Number((gram24 * makasOran).toFixed(2));
+        var m = 1 + (Number(kurlar.MAKAS) || 0) / 100;
+        kurlar.GRAM_ALTIN = Number((((ons / ONS_GRAM) * usd) * m).toFixed(2));
         kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
-        // Standart fiziksel altın karşılıkları (çeyrek ~1.75g 22k, Cumhuriyet ~7.216g 22k)
         kurlar.CEYREK_ALTIN = Number((kurlar.BILEZIK_22 * 1.75).toFixed(2));
         kurlar.CUMHURIYET_ALTIN = Number((kurlar.BILEZIK_22 * 7.216).toFixed(2));
       }
 
       function saveKurlar() {
-        storageSet(KUR_KEY, JSON.stringify(kurlar));
-        kurInputlariDoldur();
-        goster();
-        vadeKontrol();
-        onizlemeGuncelle();
+        sSet(KUR_KEY, JSON.stringify(kurlar));
+        renderKurlar();
+        renderAll();
       }
 
-      function kurInputlariniDoldur() {
-        var keys = ['USD', 'ONS_ALTIN', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22', 'MAKAS'];
-        for (var i = 0; i < keys.length; i++) {
-          var k = keys[i];
-          var el = document.getElementById('kur_' + k);
-          if (el) el.value = Number(kurlar[k] || 0);
-        }
-        var info = document.getElementById('kurBilgi');
-        if (info) {
-          info.innerHTML = '<b>Kur:</b> USD ₺' + Number(kurlar.USD).toFixed(2) +
-            ' · Ons $' + Number(kurlar.ONS_ALTIN).toLocaleString('tr-TR') +
-            ' · 24A Gr ₺' + Number(kurlar.GRAM_ALTIN).toLocaleString('tr-TR') +
-            ' · Çeyrek ₺' + Number(kurlar.CEYREK_ALTIN).toLocaleString('tr-TR') +
-            ' <span class="small">(' + esc(kurlar.kaynak) + ' ' + esc(kurlar.guncelleme) + ')</span>';
-        }
+      function fetchTO(url, ms) {
+        var c = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var t = c ? setTimeout(function () { c.abort(); }, ms) : null;
+        return fetch(url, c ? { signal: c.signal, cache: 'no-store' } : { cache: 'no-store' })
+          .then(function (r) { if (t) clearTimeout(t); return r.ok ? r.json() : null; })
+          .catch(function () { if (t) clearTimeout(t); return null; });
       }
 
-      function manuelKurKaydet() {
-        var prevUsd = Number(kurlar.USD);
-        var prevOns = Number(kurlar.ONS_ALTIN);
-        var prevMakas = Number(kurlar.MAKAS);
-
-        var usd = Number(document.getElementById('kur_USD').value);
-        var ons = Number(document.getElementById('kur_ONS_ALTIN').value);
-        var makas = Number(document.getElementById('kur_MAKAS').value);
-        var gram = Number(document.getElementById('kur_GRAM_ALTIN').value);
-        var ceyrek = Number(document.getElementById('kur_CEYREK_ALTIN').value);
-        var cum = Number(document.getElementById('kur_CUMHURIYET_ALTIN').value);
-        var bil = Number(document.getElementById('kur_BILEZIK_22').value);
-
-        if (isFinite(usd) && usd > 0) kurlar.USD = usd;
-        if (isFinite(ons) && ons > 0) kurlar.ONS_ALTIN = ons;
-        if (isFinite(makas) && makas >= 0) kurlar.MAKAS = makas;
-
-        var driverDegisti = (kurlar.USD !== prevUsd) || (kurlar.ONS_ALTIN !== prevOns) || (kurlar.MAKAS !== prevMakas);
-        if (driverDegisti) {
-          altinKurlariniTuret();
-          kurlar.mod = 'oto';
-          kurlar.kaynak = 'Oto (USD+Ons)';
-        } else {
-          if (isFinite(gram) && gram > 0) kurlar.GRAM_ALTIN = gram;
-          if (isFinite(ceyrek) && ceyrek > 0) kurlar.CEYREK_ALTIN = ceyrek;
-          if (isFinite(cum) && cum > 0) kurlar.CUMHURIYET_ALTIN = cum;
-          if (isFinite(bil) && bil > 0) kurlar.BILEZIK_22 = bil;
-          kurlar.mod = 'manuel';
-          kurlar.kaynak = 'Manuel';
-        }
-        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        saveKurlar();
-        toast('Kurlar kaydedildi.');
+      function haremParse(json) {
+        if (!json) return null;
+        var d = json.data || json;
+        if (!d || typeof d !== 'object') return null;
+        var out = {};
+        if (d.USDTRY && d.USDTRY.satis) out.USD = trNum(d.USDTRY.satis);
+        if (d.ONS && d.ONS.satis) out.ONS_ALTIN = trNum(d.ONS.satis);
+        if (d.ALTIN && d.ALTIN.satis) out.GRAM_ALTIN = trNum(d.ALTIN.satis);
+        if (d.CEYREK_YENI && d.CEYREK_YENI.satis) out.CEYREK_ALTIN = trNum(d.CEYREK_YENI.satis);
+        if (d.ATA_YENI && d.ATA_YENI.satis) out.CUMHURIYET_ALTIN = trNum(d.ATA_YENI.satis);
+        if (d.AYAR22 && d.AYAR22.satis) out.BILEZIK_22 = trNum(d.AYAR22.satis);
+        return (out.GRAM_ALTIN || out.USD) ? out : null;
       }
 
-      function otoTuretButon() {
-        kurlar.mod = 'oto';
-        altinKurlariniTuret();
-        kurlar.kaynak = 'Oto (USD+Ons)';
-        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        saveKurlar();
-        toast('Altın kurları USD ve Ons ile otomatik güncellendi.');
-      }
+      function kurlariGuncelle(bildir) {
+        var saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        var haremUrl = kurlar.proxyUrl ? kurlar.proxyUrl.trim() : 'https://canlipiyasalar.haremaltin.com/tmp/altin.json?dil_kodu=tr';
 
-      function bilezik22Hesapla() {
-        var el = document.getElementById('kur_GRAM_ALTIN');
-        var gram24 = Number((el && el.value) || kurlar.GRAM_ALTIN || 0);
-        if (!isFinite(gram24) || gram24 <= 0) {
-          toast('Geçerli 24 ayar gram altın kuru girin.');
-          return;
-        }
-        kurlar.GRAM_ALTIN = gram24;
-        kurlar.BILEZIK_22 = Number((gram24 * 0.916).toFixed(2));
-        kurlar.mod = 'manuel';
-        kurlar.kaynak = 'Manuel (22A×0.916)';
-        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        saveKurlar();
-        toast('22 ayar bilezik kuru 24A × 0.916 olarak güncellendi.');
-      }
+        fetchTO(haremUrl, 5000).then(function (hj) {
+          var hp = haremParse(hj);
+          if (hp) {
+            if (hp.USD) kurlar.USD = hp.USD;
+            if (hp.ONS_ALTIN) kurlar.ONS_ALTIN = hp.ONS_ALTIN;
+            if (hp.GRAM_ALTIN) kurlar.GRAM_ALTIN = hp.GRAM_ALTIN;
+            if (hp.CEYREK_ALTIN) kurlar.CEYREK_ALTIN = hp.CEYREK_ALTIN;
+            if (hp.CUMHURIYET_ALTIN) kurlar.CUMHURIYET_ALTIN = hp.CUMHURIYET_ALTIN;
+            if (hp.BILEZIK_22) kurlar.BILEZIK_22 = hp.BILEZIK_22;
+            kurlar.mod = 'harem';
+            kurlar.kaynak = 'Harem Altın';
+            kurlar.guncelleme = saat;
+            saveKurlar();
+            if (bildir) toast('Harem Altın kurları güncellendi.');
+            return;
+          }
 
-      function varsayilanKuraDon() {
-        kurlar = Object.assign({}, VARSAYILAN_KURLAR);
-        saveKurlar();
-        toast('Varsayılan kurlara dönüldü.');
-      }
-
-      function fetchJsonTimeout(url, ms) {
-        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
-        return fetch(url, ctrl ? { signal: ctrl.signal } : {})
-          .then(function (r) {
-            if (timer) clearTimeout(timer);
-            return r.ok ? r.json() : null;
-          })
-          .catch(function () {
-            if (timer) clearTimeout(timer);
-            return null;
+          Promise.all([
+            fetchTO('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', 6000),
+            fetchTO('https://data-asg.goldprice.org/dbXRates/USD', 6000)
+          ]).then(function (res) {
+            var ok = false;
+            var u = res[0], o = res[1];
+            if (u) {
+              var rate = 0;
+              if (Array.isArray(u)) {
+                for (var i = 0; i < u.length; i++) if (u[i] && u[i].quote === 'TRY') { rate = Number(u[i].rate); break; }
+              } else if (u.rates && u.rates.TRY) rate = Number(u.rates.TRY);
+              if (isFinite(rate) && rate > 0) { kurlar.USD = Number(rate.toFixed(2)); ok = true; }
+            }
+            if (o && Array.isArray(o.items) && o.items[0] && o.items[0].xauPrice) {
+              var x = Number(o.items[0].xauPrice);
+              if (isFinite(x) && x > 0) { kurlar.ONS_ALTIN = Number(x.toFixed(2)); ok = true; }
+            }
+            if (kurlar.mod !== 'manuel') {
+              altinTuret();
+              kurlar.kaynak = ok ? 'USD+Ons Canlı' : 'Kayıtlı Kur';
+            }
+            kurlar.guncelleme = saat;
+            saveKurlar();
+            if (bildir) toast(ok ? 'Harem CORS engelledi; USD+Ons ile güncellendi.' : 'Canlı kur alınamadı; mevcut kurlar korundu.');
           });
-      }
-
-      function kurlariGuncelle(bildirimGoster) {
-        var usdSoz = fetchJsonTimeout('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY', 6000);
-        var onsSoz = fetchJsonTimeout('https://data-asg.goldprice.org/dbXRates/USD', 6000);
-
-        Promise.all([usdSoz, onsSoz]).then(function (sonuc) {
-          var usdData = sonuc[0];
-          var onsData = sonuc[1];
-          var guncel = false;
-
-          if (usdData) {
-            var usdTry = 0;
-            if (Array.isArray(usdData)) {
-              for (var i = 0; i < usdData.length; i++) {
-                if (usdData[i] && usdData[i].quote === 'TRY') { usdTry = Number(usdData[i].rate); break; }
-              }
-            } else if (usdData.rates && usdData.rates.TRY) {
-              usdTry = Number(usdData.rates.TRY);
-            }
-            if (isFinite(usdTry) && usdTry > 0) {
-              kurlar.USD = Number(usdTry.toFixed(2));
-              guncel = true;
-            }
-          }
-
-          if (onsData && Array.isArray(onsData.items) && onsData.items[0] && onsData.items[0].xauPrice) {
-            var xau = Number(onsData.items[0].xauPrice);
-            if (isFinite(xau) && xau > 0) {
-              kurlar.ONS_ALTIN = Number(xau.toFixed(2));
-              guncel = true;
-            }
-          }
-
-          if (guncel && kurlar.mod !== 'manuel') {
-            altinKurlariniTuret();
-            kurlar.kaynak = 'Canlı Oto';
-          } else if (!guncel && kurlar.mod !== 'manuel') {
-            altinKurlariniTuret();
-            kurlar.kaynak = 'Hesaplı (Kayıtlı)';
-          }
-
-          kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-          saveKurlar();
-          if (bildirimGoster) {
-            toast(guncel ? 'USD ve altın kurları otomatik güncellendi.' : 'Canlı kaynak yanıt vermedi; mevcut kurlar korundu.');
-          }
         });
       }
 
-      function borcTlKarsiligi(b) {
-        var birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
-        return Number(b.tu || 0) * Number(kurlar[birim] || 1);
+      function borcTl(b) {
+        return Number(b.tu || 0) * Number(kurlar[BIRIM_ETIKET[b.birim] ? b.birim : 'TRY'] || 1);
+      }
+      function fmtBorc(b) {
+        var br = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
+        return br === 'TRY' ? fmtTL(b.tu) : Number(b.tu).toLocaleString('tr-TR') + ' ' + BIRIM_ETIKET[br];
       }
 
-      function borcBirimDegisti() {
-        var birim = document.getElementById('borcBirim').value;
-        var inp = document.getElementById('borcTutar');
-        if (birim === 'TRY') inp.placeholder = 'Tutar ₺';
-        else if (birim === 'GRAM_ALTIN' || birim === 'BILEZIK_22') inp.placeholder = 'Gram miktarı (Örn: 10)';
-        else if (birim === 'USD') inp.placeholder = 'Dolar miktarı (Örn: 500)';
-        else inp.placeholder = 'Adet (Örn: 2)';
+      function syncAuthUI() {
+        ensureAuthRecord().then(function (rec) {
+          var txt = document.getElementById('aktifKullaniciTxt');
+          if (txt) txt.textContent = rec.user;
+          var inp = document.getElementById('yeniKullanici');
+          if (inp && !inp.dataset.touched) inp.value = rec.user;
+        });
+      }
+
+      function renderKurlar() {
+        var pill = document.getElementById('kurKaynakTxt');
+        var dot = document.getElementById('kurDot');
+        if (pill) pill.textContent = kurlar.kaynak + ' · ' + kurlar.guncelleme;
+        if (dot) dot.className = (kurlar.kaynak === 'Harem Altın' || kurlar.kaynak === 'USD+Ons Canlı') ? 'dot' : 'dot warn';
+
+        var keys = ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN','MAKAS'];
+        for (var i = 0; i < keys.length; i++) {
+          var el = document.getElementById('kur_' + keys[i]);
+          if (el) el.value = Number(kurlar[keys[i]] || 0);
+        }
+        var pEl = document.getElementById('kur_PROXY');
+        if (pEl) pEl.value = kurlar.proxyUrl || '';
+
+        var ticker = document.getElementById('kurTicker');
+        if (ticker) {
+          var items = [
+            ['24A Gram', fmtTL(kurlar.GRAM_ALTIN)],
+            ['22A Bilezik', fmtTL(kurlar.BILEZIK_22)],
+            ['Çeyrek', fmtTL(kurlar.CEYREK_ALTIN)],
+            ['Cumhuriyet', fmtTL(kurlar.CUMHURIYET_ALTIN)],
+            ['Dolar', '₺' + Number(kurlar.USD).toFixed(2)],
+            ['Ons Altın', '$' + Math.round(kurlar.ONS_ALTIN).toLocaleString('tr-TR')]
+          ];
+          ticker.innerHTML = items.map(function (it) {
+            return '<div class="chip"><div class="c-name">' + it[0] + '</div><div class="c-val">' + it[1] + '</div></div>';
+          }).join('');
+        }
         onizlemeGuncelle();
       }
 
       function onizlemeGuncelle() {
-        var birim = document.getElementById('borcBirim').value;
-        var miktar = Number(document.getElementById('borcTutar').value || 0);
+        var br = document.getElementById('borcBirim').value;
+        var mk = Number(document.getElementById('borcTutar').value || 0);
         var el = document.getElementById('borcTahmin');
-        if (el) {
-          var tl = miktar > 0 ? miktar * Number(kurlar[birim] || 1) : 0;
-          el.textContent = 'Tahmini TL karşılığı: ₺' + Math.round(tl).toLocaleString('tr-TR');
-        }
+        if (el) el.textContent = fmtTL(mk > 0 ? mk * Number(kurlar[br] || 1) : 0);
       }
 
-      function loadData() {
-        try {
-          var raw = storageGet(STORAGE_KEY) || storageGet('hesap');
-          if (!raw) return { islemler: [], borclar: [] };
-          var p = JSON.parse(raw);
-          return {
-            islemler: Array.isArray(p && p.islemler) ? p.islemler : [],
-            borclar: Array.isArray(p && p.borclar) ? p.borclar : []
-          };
-        } catch (e) {
-          return { islemler: [], borclar: [] };
-        }
+      function islemRowHtml(x, silButon) {
+        var inMi = x.t === 'gelir';
+        return '<div class="item">' +
+          '<div class="item-left">' +
+          '<div class="avatar ' + (inMi ? 'av-in' : 'av-out') + '">' + (inMi ? '↗' : '↙') + '</div>' +
+          '<div style="min-width:0"><div class="item-title">' + esc(x.a) + '</div><div class="item-sub">' + esc(x.k) + ' · ' + esc(x.tarih) + '</div></div>' +
+          '</div>' +
+          '<div class="item-right">' +
+          '<div class="amount ' + (inMi ? 'green' : 'red') + '">' + (inMi ? '+' : '-') + fmtTL(x.tu) + '</div>' +
+          (silButon ? '<button type="button" class="btn-soft btn-xs" style="margin-top:4px;color:var(--red)" data-sil-tur="islemler" data-sil-id="' + esc(x.id) + '">Sil</button>' : '') +
+          '</div></div>';
       }
 
-      var data = loadData();
-
-      function getAuth() {
-        try {
-          var a = JSON.parse(storageGet(AUTH_KEY) || 'null');
-          if (a && a.user && a.pass) return a;
-        } catch (e) {}
-        return { user: 'admin', pass: '1234' };
+      function borcRowHtml(y, silButon) {
+        var borcMu = y.t === 'borcum';
+        var tlNot = y.birim !== 'TRY' ? ' · ≈ ' + fmtTL(borcTl(y)) : '';
+        return '<div class="item">' +
+          '<div class="item-left">' +
+          '<div class="avatar ' + (y.birim === 'TRY' ? (borcMu ? 'av-out' : 'av-in') : 'av-gold') + '">' + (y.birim === 'TRY' ? '₺' : '🪙') + '</div>' +
+          '<div style="min-width:0"><div class="item-title ' + (y.odendi ? 'muted' : '') + '">' + esc(y.k) + (y.odendi ? '<span class="badge">Ödendi</span>' : '') + '</div>' +
+          '<div class="item-sub">' + (borcMu ? 'Ödeyeceğim' : 'Alacağım') + ' · Vade: ' + fmtDate(y.v) + tlNot + '</div></div>' +
+          '</div>' +
+          '<div class="item-right">' +
+          '<div class="amount ' + (borcMu ? 'red' : 'green') + '">' + fmtBorc(y) + '</div>' +
+          '<div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px">' +
+          '<button type="button" class="btn-soft btn-xs" data-borc-id="' + esc(y.id) + '">' + (y.odendi ? 'Geri Al' : 'Ödendi') + '</button>' +
+          (silButon ? '<button type="button" class="btn-soft btn-xs" style="color:var(--red)" data-sil-tur="borclar" data-sil-id="' + esc(y.id) + '">Sil</button>' : '') +
+          '</div></div></div>';
       }
 
-      function girisSifirla() {
-        storageRemove(AUTH_KEY);
-        storageRemove('hesap_auth_v1');
-        sessionRemove(SESSION_KEY);
-        document.getElementById('u').value = 'admin';
-        document.getElementById('p').value = '1234';
-        hataYaz('');
-        toast('Giriş kaydı sıfırlandı: admin / 1234');
-      }
-
-      function paneliAc() {
-        sessionSet(SESSION_KEY, '1');
-        document.getElementById('login').classList.add('hidden');
-        document.getElementById('app').classList.remove('hidden');
-        hataYaz('');
-        kurInputlariniDoldur();
-        goster();
-        vadeKontrol();
-        kurlariGuncelle(false);
-      }
-
-      function giris() {
-        var u = String(document.getElementById('u').value || '').trim().toLowerCase();
-        var p = String(document.getElementById('p').value || '').trim();
-        var auth = getAuth();
-        if (u === String(auth.user).toLowerCase() && p === String(auth.pass)) {
-          paneliAc();
-        } else {
-          toast('Hatalı kullanıcı adı veya şifre!');
-        }
-      }
-
-      function sifreDegistir() {
-        var yeni = window.prompt('Yeni şifre (en az 4 karakter):');
-        if (!yeni || yeni.trim().length < 4) {
-          toast('Şifre en az 4 karakter olmalı.');
-          return;
-        }
-        var auth = getAuth();
-        auth.pass = yeni.trim();
-        storageSet(AUTH_KEY, JSON.stringify(auth));
-        toast('Şifre güncellendi.');
-      }
-
-      function sekme(id, el) {
-        var ids = ['islem', 'borc', 'liste'];
-        for (var i = 0; i < ids.length; i++) {
-          document.getElementById(ids[i]).classList.add('hidden');
-        }
-        document.getElementById(id).classList.remove('hidden');
-        var btns = document.querySelectorAll('.tabs button');
-        for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
-        if (el) el.classList.add('active');
-        if (id === 'liste') { kurInputlariniDoldur(); listeGoster(); }
-      }
-
-      function kaydet() {
-        storageSet(STORAGE_KEY, JSON.stringify(data));
-        goster();
-        vadeKontrol();
-      }
-
-      function ekle() {
-        var t = document.getElementById('tur').value;
-        var a = String(document.getElementById('aciklama').value || '').trim();
-        var tu = Number(document.getElementById('tutar').value);
-        var k = document.getElementById('kat').value;
-        if (!a || !isFinite(tu) || tu <= 0) {
-          toast('Geçerli açıklama ve tutar girin.');
-          return;
-        }
-        data.islemler.unshift({ id: genId(), t: t, a: a, tu: tu, k: k, tarih: new Date().toLocaleDateString('tr-TR') });
-        document.getElementById('aciklama').value = '';
-        document.getElementById('tutar').value = '';
-        kaydet();
-        toast('İşlem kaydedildi.');
-      }
-
-      function borcEkle() {
-        var t = document.getElementById('borcTur').value;
-        var birim = document.getElementById('borcBirim').value;
-        var k = String(document.getElementById('kisi').value || '').trim();
-        var tu = Number(document.getElementById('borcTutar').value);
-        var v = document.getElementById('vade').value;
-        if (!k || !isFinite(tu) || tu <= 0) {
-          toast('Geçerli kişi adı ve miktar girin.');
-          return;
-        }
-        data.borclar.unshift({ id: genId(), t: t, birim: birim, k: k, tu: tu, v: v, odendi: false });
-        document.getElementById('kisi').value = '';
-        document.getElementById('borcTutar').value = '';
-        document.getElementById('vade').value = '';
-        onizlemeGuncelle();
-        kaydet();
-        toast('Borç kaydedildi.');
-      }
-
-      function borcDurumDegistir(id) {
-        for (var i = 0; i < data.borclar.length; i++) {
-          if (data.borclar[i].id === id) {
-            data.borclar[i].odendi = !data.borclar[i].odendi;
-            break;
-          }
-        }
-        kaydet();
-        if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
-      }
-
-      function sil(id, tur) {
-        if (!window.confirm('Bu kayıt silinsin mi?')) return;
-        data[tur] = data[tur].filter(function (x) { return x.id !== id; });
-        kaydet();
-        if (!document.getElementById('liste').classList.contains('hidden')) listeGoster();
-      }
-
-      function formatBorcMiktar(b) {
-        var birim = BIRIM_ETIKET[b.birim] ? b.birim : 'TRY';
-        if (birim === 'TRY') return '₺' + Number(b.tu).toLocaleString('tr-TR');
-        return Number(b.tu).toLocaleString('tr-TR') + ' ' + BIRIM_ETIKET[birim];
-      }
-
-      function goster() {
+      function renderAll() {
         var g = 0, gd = 0, i;
         for (i = 0; i < data.islemler.length; i++) {
           if (data.islemler[i].t === 'gelir') g += Number(data.islemler[i].tu || 0);
           else gd += Number(data.islemler[i].tu || 0);
         }
-        var bakiye = g - gd;
-        var bEl = document.getElementById('bakiye');
-        bEl.textContent = (bakiye < 0 ? '-₺' : '₺') + Math.abs(bakiye).toLocaleString('tr-TR');
-        bEl.className = 'big ' + (bakiye >= 0 ? 'green' : 'red');
-        document.getElementById('gelir').textContent = '₺' + g.toLocaleString('tr-TR');
-        document.getElementById('gider').textContent = '₺' + gd.toLocaleString('tr-TR');
+        var bak = g - gd;
+        document.getElementById('bakiye').textContent = (bak < 0 ? '-' : '') + fmtTL(Math.abs(bak));
+        document.getElementById('gelir').textContent = fmtTL(g);
+        document.getElementById('gider').textContent = fmtTL(gd);
 
-        var acikBorc = 0, acikAlacak = 0;
+        var ab = 0, aa = 0;
         for (i = 0; i < data.borclar.length; i++) {
           var b = data.borclar[i];
           if (b.odendi) continue;
-          if (b.t === 'borcum') acikBorc += borcTlKarsiligi(b);
-          else acikAlacak += borcTlKarsiligi(b);
+          if (b.t === 'borcum') ab += borcTl(b); else aa += borcTl(b);
         }
-        document.getElementById('acikBorcTl').textContent = '₺' + Math.round(acikBorc).toLocaleString('tr-TR');
-        document.getElementById('acikAlacakTl').textContent = '₺' + Math.round(acikAlacak).toLocaleString('tr-TR');
+        document.getElementById('acikBorcTl').textContent = fmtTL(ab);
+        document.getElementById('acikAlacakTl').textContent = fmtTL(aa);
 
-        var iHtml = '';
-        var sonIslemler = data.islemler.slice(0, 10);
-        for (i = 0; i < sonIslemler.length; i++) {
-          var x = sonIslemler[i];
-          iHtml += '<div class="item"><span>' + esc(x.a) + '<br><small class="small">' + esc(x.k) + ' - ' + esc(x.tarih) + '</small></span>' +
-            '<b class="' + (x.t === 'gelir' ? 'green' : 'red') + '">' + (x.t === 'gelir' ? '+' : '-') + '₺' + Number(x.tu).toLocaleString('tr-TR') + '</b></div>';
-        }
-        document.getElementById('islemler').innerHTML = iHtml || '<p class="small">Henüz işlem yok.</p>';
+        var son = data.islemler.slice(0, 5).map(function (x) { return islemRowHtml(x, false); }).join('');
+        document.getElementById('sonIslemler').innerHTML = son || '<p class="small">Henüz işlem eklenmedi.</p>';
+        document.getElementById('tumIslemler').innerHTML = data.islemler.map(function (x) { return islemRowHtml(x, true); }).join('') || '<p class="small">İşlem kaydı yok.</p>';
 
-        var filtrelenmis = data.borclar.filter(function (item) {
-          if (borcFiltre === 'acik') return !item.odendi;
-          if (borcFiltre === 'odendi') return item.odendi;
+        var aciklar = data.borclar.filter(function (x) { return !x.odendi; }).slice(0, 5);
+        document.getElementById('ozetBorclar').innerHTML = aciklar.map(function (y) { return borcRowHtml(y, false); }).join('') || '<p class="small">Açık borç veya alacak yok.</p>';
+
+        var filt = data.borclar.filter(function (x) {
+          if (borcFiltre === 'acik') return !x.odendi;
+          if (borcFiltre === 'odendi') return x.odendi;
           return true;
         });
+        document.getElementById('tumBorclar').innerHTML = filt.map(function (y) { return borcRowHtml(y, true); }).join('') || '<p class="small">Bu filtrede kayıt yok.</p>';
 
-        var bHtml = '';
-        for (i = 0; i < filtrelenmis.length; i++) {
-          var y = filtrelenmis[i];
-          var tlNot = y.birim !== 'TRY' ? ' · ≈ ₺' + Math.round(borcTlKarsiligi(y)).toLocaleString('tr-TR') : '';
-          bHtml += '<div class="item"><span class="' + (y.odendi ? 'muted' : '') + '">' + esc(y.k) +
-            (y.odendi ? '<span class="badge">Ödendi</span>' : '') +
-            '<br><small class="small">' + (y.t === 'borcum' ? 'Ödeyeceğim' : 'Alacağım') + ' - Vade: ' + fmtDate(y.v) + tlNot + '</small></span>' +
-            '<div class="actions"><b class="' + (y.t === 'borcum' ? 'red' : 'green') + '">' + formatBorcMiktar(y) + '</b>' +
-            '<button type="button" class="mini btn2" data-borc-id="' + esc(y.id) + '">' + (y.odendi ? 'Geri Al' : 'Ödendi') + '</button></div></div>';
-        }
-        document.getElementById('borclar').innerHTML = bHtml || '<p class="small">Borç kaydı yok.</p>';
-      }
-
-      function listeGoster() {
-        var i, iHtml = '', bHtml = '';
-        for (i = 0; i < data.islemler.length; i++) {
-          var x = data.islemler[i];
-          iHtml += '<div class="item"><span>' + esc(x.a) + ' <small class="small">(' + esc(x.tarih) + ')</small></span>' +
-            '<div class="actions"><b>₺' + Number(x.tu).toLocaleString('tr-TR') + '</b>' +
-            '<button type="button" class="mini btnRed" data-sil-tur="islemler" data-sil-id="' + esc(x.id) + '">Sil</button></div></div>';
-        }
+        var bugun = new Date(); bugun.setHours(0,0,0,0);
+        var uy = [];
         for (i = 0; i < data.borclar.length; i++) {
-          var y = data.borclar[i];
-          bHtml += '<div class="item"><span class="' + (y.odendi ? 'muted' : '') + '">' + esc(y.k) +
-            ' <small class="small">(' + formatBorcMiktar(y) + ' · ≈ ₺' + Math.round(borcTlKarsiligi(y)).toLocaleString('tr-TR') + ')</small></span>' +
-            '<div class="actions"><button type="button" class="mini btn2" data-borc-id="' + esc(y.id) + '">' + (y.odendi ? 'Geri Al' : 'Ödendi') + '</button>' +
-            '<button type="button" class="mini btnRed" data-sil-tur="borclar" data-sil-id="' + esc(y.id) + '">Sil</button></div></div>';
+          var z = data.borclar[i];
+          if (z.odendi || !z.v) continue;
+          var vd = parseDate(z.v); if (!vd) continue;
+          var f = Math.round((vd - bugun) / 86400000);
+          if (f >= 0 && f <= 3) uy.push('⚠️ ' + esc(z.k) + ' (' + fmtBorc(z) + ') — ' + (f === 0 ? 'BUGÜN VADE!' : f + ' gün kaldı'));
+          else if (f < 0) uy.push('🚨 ' + esc(z.k) + ' (' + fmtBorc(z) + ') — ' + Math.abs(f) + ' gün gecikti');
         }
-        document.getElementById('listeIcerik').innerHTML =
-          '<h4>Tüm İşlemler</h4>' + (iHtml || '<p class="small">İşlem kaydı yok.</p>') +
-          '<h4>Tüm Borçlar</h4>' + (bHtml || '<p class="small">Borç kaydı yok.</p>');
+        document.getElementById('vadeKutusu').innerHTML = uy.length ? '<div class="alert">' + uy.join('<br>') + '</div>' : '';
       }
 
-      function yedekKopyala() {
-        var txt = JSON.stringify({ islemler: data.islemler, borclar: data.borclar, kurlar: kurlar }, null, 2);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () {
-            toast('JSON yedeği kopyalandı.');
-          }).catch(function () {
-            window.prompt('Yedeği kopyalayın:', txt);
+      function saveData() { sSet(STORAGE_KEY, JSON.stringify(data)); renderAll(); }
+
+      function switchTab(id) {
+        var tabs = ['ozet','islem','borc','ayar'];
+        for (var i = 0; i < tabs.length; i++) document.getElementById('tab-' + tabs[i]).classList.toggle('hidden', tabs[i] !== id);
+        var btns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === id);
+        if (id === 'ayar') syncAuthUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function paneliAc() {
+        ssSet(SESSION_KEY, '1');
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        hataYaz('');
+        syncAuthUI();
+        renderKurlar();
+        renderAll();
+        kurlariGuncelle(false);
+      }
+
+      function giris() {
+        var u = document.getElementById('u').value.trim().toLowerCase();
+        var p = document.getElementById('p').value;
+        ensureAuthRecord().then(function (rec) {
+          hashSecret(rec.salt, p).then(function (h) {
+            if (u === String(rec.user).toLowerCase() && h === rec.hash) {
+              document.getElementById('p').value = '';
+              paneliAc();
+            } else {
+              toast('Hatalı kullanıcı adı veya şifre!');
+            }
           });
+        });
+      }
+
+      function hesapGuncelle() {
+        var mevcut = document.getElementById('mevcutSifre').value;
+        var yeniUser = document.getElementById('yeniKullanici').value.trim();
+        var yeniPass = document.getElementById('yeniSifre').value;
+
+        if (!mevcut) return toast('Önce mevcut şifrenizi girin.');
+        if (!yeniUser || yeniUser.length < 3) return toast('Kullanıcı adı en az 3 karakter olmalı.');
+        if (yeniPass && yeniPass.length < 4) return toast('Yeni şifre en az 4 karakter olmalı.');
+
+        ensureAuthRecord().then(function (rec) {
+          hashSecret(rec.salt, mevcut).then(function (h) {
+            if (h !== rec.hash) return toast('Mevcut şifre hatalı!');
+            var finish = function (nextSalt, nextHash) {
+              var updated = { user: yeniUser, salt: nextSalt, hash: nextHash };
+              sSet(AUTH_KEY, JSON.stringify(updated));
+              document.getElementById('mevcutSifre').value = '';
+              document.getElementById('yeniSifre').value = '';
+              document.getElementById('yeniKullanici').dataset.touched = '1';
+              syncAuthUI();
+              toast('Hesap bilgileri güncellendi.');
+            };
+            if (yeniPass) {
+              var ns = makeSalt();
+              hashSecret(ns, yeniPass).then(function (nh) { finish(ns, nh); });
+            } else {
+              finish(rec.salt, rec.hash);
+            }
+          });
+        });
+      }
+
+      function ekle() {
+        var a = document.getElementById('aciklama').value.trim();
+        var tu = Number(document.getElementById('tutar').value);
+        var k = document.getElementById('kat').value;
+        if (!a || !isFinite(tu) || tu <= 0) return toast('Geçerli açıklama ve tutar girin.');
+        data.islemler.unshift({ id: genId(), t: islemTur, a: a, tu: tu, k: k, tarih: new Date().toLocaleDateString('tr-TR') });
+        document.getElementById('aciklama').value = '';
+        document.getElementById('tutar').value = '';
+        saveData();
+        toast('İşlem kaydedildi.');
+      }
+
+      function borcEkle() {
+        var k = document.getElementById('kisi').value.trim();
+        var br = document.getElementById('borcBirim').value;
+        var tu = Number(document.getElementById('borcTutar').value);
+        var v = document.getElementById('vade').value;
+        if (!k || !isFinite(tu) || tu <= 0) return toast('Geçerli kişi adı ve miktar girin.');
+        data.borclar.unshift({ id: genId(), t: borcTur, birim: br, k: k, tu: tu, v: v, odendi: false });
+        document.getElementById('kisi').value = '';
+        document.getElementById('borcTutar').value = '';
+        document.getElementById('vade').value = '';
+        onizlemeGuncelle();
+        saveData();
+        toast('Kayıt eklendi.');
+      }
+
+      function kurDegisti() {
+        var prevU = kurlar.USD, prevO = kurlar.ONS_ALTIN, prevM = kurlar.MAKAS;
+        var u = Number(document.getElementById('kur_USD').value);
+        var o = Number(document.getElementById('kur_ONS_ALTIN').value);
+        var m = Number(document.getElementById('kur_MAKAS').value);
+        if (isFinite(u) && u > 0) kurlar.USD = u;
+        if (isFinite(o) && o > 0) kurlar.ONS_ALTIN = o;
+        if (isFinite(m) && m >= 0) kurlar.MAKAS = m;
+        kurlar.proxyUrl = document.getElementById('kur_PROXY').value.trim();
+
+        if (kurlar.USD !== prevU || kurlar.ONS_ALTIN !== prevO || kurlar.MAKAS !== prevM) {
+          altinTuret(); kurlar.mod = 'oto'; kurlar.kaynak = 'USD+Ons Manuel';
         } else {
-          window.prompt('Yedeği kopyalayın:', txt);
+          ['GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN'].forEach(function (k) {
+            var val = Number(document.getElementById('kur_' + k).value);
+            if (isFinite(val) && val > 0) kurlar[k] = val;
+          });
+          kurlar.mod = 'manuel'; kurlar.kaynak = 'Manuel';
         }
+        kurlar.guncelleme = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        saveKurlar();
+        toast('Kurlar güncellendi.');
       }
 
-      function csvIndir() {
-        var rows = [['Tip', 'Tur', 'Aciklama/Kisi', 'Birim/Kategori', 'Miktar', 'TL_Karsiligi', 'Vade/Tarih', 'Durum']];
-        var i;
-        for (i = 0; i < data.islemler.length; i++) {
-          var x = data.islemler[i];
-          rows.push(['ISLEM', x.t, x.a, x.k, x.tu, x.tu, x.tarih, 'Tamamlandi']);
-        }
-        for (i = 0; i < data.borclar.length; i++) {
-          var y = data.borclar[i];
-          rows.push(['BORC', y.t, y.k, y.birim, y.tu, Math.round(borcTlKarsiligi(y)), y.v || '-', y.odendi ? 'Odendi' : 'Acik']);
-        }
-        var lines = [];
-        for (i = 0; i < rows.length; i++) {
-          var cols = [];
-          for (var j = 0; j < rows[i].length; j++) {
-            cols.push('"' + String(rows[i][j]).replace(/"/g, '""') + '"');
-          }
-          lines.push(cols.join(';'));
-        }
-        var csv = '\uFEFF' + lines.join('\r\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'hesaptakip-' + new Date().toISOString().slice(0, 10) + '.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        toast('CSV dosyası indirildi.');
-      }
-
-      function yedekYukle(ev) {
-        var f = ev.target && ev.target.files && ev.target.files[0];
-        if (!f) return;
-        var r = new FileReader();
-        r.onload = function () {
-          try {
-            var p = JSON.parse(String(r.result || '{}'));
-            if (!Array.isArray(p.islemler) || !Array.isArray(p.borclar)) {
-              toast('Geçersiz yedek formatı.');
-              return;
-            }
-            data = { islemler: p.islemler, borclar: p.borclar };
-            if (p.kurlar && typeof p.kurlar === 'object') {
-              kurlar = Object.assign({}, VARSAYILAN_KURLAR, p.kurlar, { TRY: 1 });
-              storageSet(KUR_KEY, JSON.stringify(kurlar));
-            }
-            kaydet();
-            kurInputlariniDoldur();
-            listeGoster();
-            toast('Yedek geri yüklendi.');
-          } catch (e) {
-            toast('JSON dosyası okunamadı.');
-          }
-        };
-        r.readAsText(f);
-        ev.target.value = '';
-      }
-
-      function cikis() {
-        sessionRemove(SESSION_KEY);
-        window.location.reload();
-      }
-
-      function vadeKontrol() {
-        var bugun = new Date();
-        bugun.setHours(0, 0, 0, 0);
-        var uyari = [];
-        for (var i = 0; i < data.borclar.length; i++) {
-          var x = data.borclar[i];
-          if (x.odendi || !x.v) continue;
-          var v = parseDate(x.v);
-          if (!v) continue;
-          var fark = Math.round((v - bugun) / 86400000);
-          var tlNot = x.birim !== 'TRY' ? ' (≈ ₺' + Math.round(borcTlKarsiligi(x)).toLocaleString('tr-TR') + ')' : '';
-          if (fark >= 0 && fark <= 3) {
-            uyari.push('⚠️ ' + esc(x.k) + ' - ' + formatBorcMiktar(x) + tlNot + ' - ' + (fark === 0 ? 'BUGÜN VADESİ!' : fark + ' gün kaldı'));
-          } else if (fark < 0) {
-            uyari.push('🚨 ' + esc(x.k) + ' - ' + formatBorcMiktar(x) + tlNot + ' - VADESİ ' + Math.abs(fark) + ' GÜN GEÇTİ!');
-          }
-        }
-        document.getElementById('vadeKutusu').innerHTML = uyari.length ? '<div class="uyari">' + uyari.join('<br>') + '</div>' : '';
-      }
-
-      function bindEvents() {
+      function bind() {
         document.getElementById('btnGiris').addEventListener('click', giris);
-        document.getElementById('btnSifirla').addEventListener('click', girisSifirla);
-        document.getElementById('p').addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') giris();
+        document.getElementById('p').addEventListener('keydown', function (e) { if (e.key === 'Enter') giris(); });
+        document.getElementById('yeniKullanici').addEventListener('input', function () { this.dataset.touched = '1'; });
+
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          b.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
+        });
+        document.querySelectorAll('[data-go]').forEach(function (b) {
+          b.addEventListener('click', function () { switchTab(this.getAttribute('data-go')); });
+        });
+        document.querySelectorAll('#islemTurSeg button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            islemTur = this.getAttribute('data-tur');
+            document.querySelectorAll('#islemTurSeg button').forEach(function (x) { x.classList.toggle('active', x === b); });
+          });
+        });
+        document.querySelectorAll('#borcTurSeg button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            borcTur = this.getAttribute('data-btur');
+            document.querySelectorAll('#borcTurSeg button').forEach(function (x) { x.classList.toggle('active', x === b); });
+          });
+        });
+        document.querySelectorAll('#borcFiltreSeg button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            borcFiltre = this.getAttribute('data-filtre');
+            document.querySelectorAll('#borcFiltreSeg button').forEach(function (x) { x.classList.toggle('active', x === b); });
+            renderAll();
+          });
         });
 
-        document.getElementById('btnKurGuncelle').addEventListener('click', function () { kurlariGuncelle(true); });
         document.getElementById('btnIslemKaydet').addEventListener('click', ekle);
         document.getElementById('btnBorcKaydet').addEventListener('click', borcEkle);
-        document.getElementById('borcBirim').addEventListener('change', borcBirimDegisti);
+        document.getElementById('borcBirim').addEventListener('change', onizlemeGuncelle);
         document.getElementById('borcTutar').addEventListener('input', onizlemeGuncelle);
 
-        document.getElementById('btnOtoTuret').addEventListener('click', otoTuretButon);
-        document.getElementById('btnBilezik22').addEventListener('click', bilezik22Hesapla);
-        document.getElementById('btnVarsayilanKur').addEventListener('click', varsayilanKuraDon);
-
-        var kurKeys = ['USD', 'ONS_ALTIN', 'GRAM_ALTIN', 'CEYREK_ALTIN', 'CUMHURIYET_ALTIN', 'BILEZIK_22', 'MAKAS'];
-        for (var i = 0; i < kurKeys.length; i++) {
-          document.getElementById('kur_' + kurKeys[i]).addEventListener('change', manuelKurKaydet);
-        }
-
-        document.getElementById('btnYedekKopyala').addEventListener('click', yedekKopyala);
-        document.getElementById('btnCsvIndir').addEventListener('click', csvIndir);
-        document.getElementById('btnYedekYukle').addEventListener('click', function () {
-          document.getElementById('yedekDosya').click();
+        document.getElementById('btnKurGuncelle').addEventListener('click', function () { kurlariGuncelle(true); });
+        document.getElementById('btnOtoTuret').addEventListener('click', function () {
+          kurlar.mod = 'oto'; altinTuret(); kurlar.kaynak = 'USD+Ons Türetim'; saveKurlar(); toast('Kurlar yeniden türetildi.');
         });
-        document.getElementById('yedekDosya').addEventListener('change', yedekYukle);
-        document.getElementById('btnSifreDegistir').addEventListener('click', sifreDegistir);
-        document.getElementById('btnCikis').addEventListener('click', cikis);
+        document.getElementById('btnBilezik22').addEventListener('click', function () {
+          kurlar.BILEZIK_22 = Number((kurlar.GRAM_ALTIN * 0.916).toFixed(2));
+          kurlar.mod = 'manuel'; kurlar.kaynak = 'Manuel (22A)'; saveKurlar(); toast('22 ayar bilezik güncellendi.');
+        });
+        ['USD','ONS_ALTIN','GRAM_ALTIN','BILEZIK_22','CEYREK_ALTIN','CUMHURIYET_ALTIN','MAKAS','PROXY'].forEach(function (k) {
+          document.getElementById('kur_' + k).addEventListener('change', kurDegisti);
+        });
 
-        var tabBtns = document.querySelectorAll('.tabs button');
-        for (var j = 0; j < tabBtns.length; j++) {
-          tabBtns[j].addEventListener('click', function () {
-            sekme(this.getAttribute('data-sekme'), this);
-          });
-        }
+        document.getElementById('btnYedekKopyala').addEventListener('click', function () {
+          var txt = JSON.stringify({ islemler: data.islemler, borclar: data.borclar, kurlar: kurlar }, null, 2);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { toast('JSON yedeği kopyalandı.'); }).catch(function () { prompt('Kopyalayın:', txt); });
+          } else prompt('Kopyalayın:', txt);
+        });
+        document.getElementById('btnCsvIndir').addEventListener('click', function () {
+          var rows = [['Tip','Tur','Aciklama/Kisi','Birim/Kategori','Miktar','TL_Karsiligi','Tarih/Vade','Durum']];
+          data.islemler.forEach(function (x) { rows.push(['ISLEM',x.t,x.a,x.k,x.tu,x.tu,x.tarih,'Tamam']); });
+          data.borclar.forEach(function (y) { rows.push(['BORC',y.t,y.k,y.birim,y.tu,Math.round(borcTl(y)),y.v||'-',y.odendi?'Odendi':'Acik']); });
+          var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g,'""') + '"'; }).join(';'); }).join('\r\n');
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a'); a.href = url; a.download = 'hesaptakip.csv'; a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          toast('CSV indirildi.');
+        });
+        document.getElementById('btnYedekYukle').addEventListener('click', function () { document.getElementById('yedekDosya').click(); });
+        document.getElementById('yedekDosya').addEventListener('change', function (ev) {
+          var f = ev.target.files && ev.target.files[0]; if (!f) return;
+          var r = new FileReader();
+          r.onload = function () {
+            try {
+              var p = JSON.parse(String(r.result || '{}'));
+              if (!Array.isArray(p.islemler) || !Array.isArray(p.borclar)) return toast('Geçersiz yedek.');
+              data = { islemler: p.islemler, borclar: p.borclar };
+              if (p.kurlar) { kurlar = Object.assign({}, VARSAYILAN_KURLAR, p.kurlar, { TRY: 1 }); sSet(KUR_KEY, JSON.stringify(kurlar)); }
+              saveData(); renderKurlar(); toast('Yedek yüklendi.');
+            } catch (e) { toast('JSON okunamadı.'); }
+          };
+          r.readAsText(f); ev.target.value = '';
+        });
 
-        var filtreBtns = document.querySelectorAll('.filtreBar button');
-        for (var k = 0; k < filtreBtns.length; k++) {
-          filtreBtns[k].addEventListener('click', function () {
-            borcFiltre = this.getAttribute('data-filtre');
-            var all = document.querySelectorAll('.filtreBar button');
-            for (var m = 0; m < all.length; m++) {
-              all[m].className = all[m] === this ? 'mini btn2' : 'mini btnGray';
-            }
-            goster();
-          });
-        }
+        document.getElementById('btnHesapGuncelle').addEventListener('click', hesapGuncelle);
+        document.getElementById('btnCikis').addEventListener('click', function () { ssDel(SESSION_KEY); location.reload(); });
 
-        document.getElementById('app').addEventListener('click', function (e) {
-          var target = e.target;
-          if (!target || target.tagName !== 'BUTTON') return;
-          var bId = target.getAttribute('data-borc-id');
-          if (bId) { borcDurumDegistir(bId); return; }
-          var sId = target.getAttribute('data-sil-id');
-          var sTur = target.getAttribute('data-sil-tur');
-          if (sId && sTur) { sil(sId, sTur); }
+        document.getElementById('appView').addEventListener('click', function (e) {
+          var t = e.target; if (!t || t.tagName !== 'BUTTON') return;
+          var bid = t.getAttribute('data-borc-id');
+          if (bid) {
+            for (var i = 0; i < data.borclar.length; i++) if (data.borclar[i].id === bid) { data.borclar[i].odendi = !data.borclar[i].odendi; break; }
+            saveData(); return;
+          }
+          var sid = t.getAttribute('data-sil-id'), stur = t.getAttribute('data-sil-tur');
+          if (sid && stur && confirm('Bu kayıt silinsin mi?')) {
+            data[stur] = data[stur].filter(function (x) { return x.id !== sid; });
+            saveData();
+          }
         });
       }
 
-      bindEvents();
-      if (sessionGet(SESSION_KEY) === '1') {
-        paneliAc();
-      }
+      bind();
+      ensureAuthRecord().then(function () {
+        if (ssGet(SESSION_KEY) === '1') paneliAc();
+      });
     })();
   </script>
 </body>
